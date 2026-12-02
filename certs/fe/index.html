@@ -10,15 +10,15 @@
      エンジンが担う。他資格を追加するときは、このファイルと cert.js・
      data.js をコピーして中身を差し替えるだけでよい（CLAUDE.md 10-2節）。
 
-     ★対応しているのは科目A（四肢択一・60問／90分）のみ。
-       科目B（擬似言語のアルゴリズム読解・20問／100分）は既存エンジンに
-       無い出題形式のため未対応。cert.js の先頭コメントを参照。
+     科目A＝「科目A」タブ（四肢択一）、科目B＝「科目B」タブ（擬似言語）。
+     「今日の学習」タブ（engine-study.js）が間隔反復・弱点討伐・ミックス・
+     計算ドリル（engine-calc.js）をまとめて受け持ち、起動時に最初に開く。
      ============================================================ -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../_engine/theme.css?v=2">
-<link rel="stylesheet" href="../_engine/app.css?v=12">
+<link rel="stylesheet" href="../_engine/app.css?v=13">
 <script src="../_engine/icons.js?v=2"></script>
 </head>
 <body>
@@ -41,6 +41,7 @@
 <div class="screen" id="notebook-screen">
   <!-- 無効な機能のタブは engine.js の applyFeatureToggles() が自動で隠す -->
   <div class="tab-bar" role="tablist">
+    <button class="tab-btn" onclick="switchTab('study')" id="tab-study" role="tab"><svg class="ico"><use href="#i-bolt"></use></svg> 今日の学習</button>
     <button class="tab-btn active" onclick="switchTab('fc')" id="tab-fc" role="tab"><svg class="ico"><use href="#i-card-stack"></use></svg> 単語帳</button>
     <button class="tab-btn" onclick="switchTab('quiz')" id="tab-quiz" role="tab"><svg class="ico"><use href="#i-doc-check"></use></svg> 科目A</button>
     <button class="tab-btn" onclick="switchTab('pseudo')" id="tab-pseudo" role="tab"><svg class="ico"><use href="#i-code"></use></svg> 科目B</button>
@@ -52,6 +53,9 @@
     <button class="tab-btn" onclick="switchTab('cheatsheet')" id="tab-cheatsheet" role="tab"><svg class="ico"><use href="#i-clipboard"></use></svg> チートシート</button>
     <a class="tab-btn tab-link" href="mock-exam.html" data-feature="mock"><svg class="ico"><use href="#i-cap"></use></svg> 模擬試験</a>
     <a class="tab-btn tab-link" href="dojo.html" data-feature="dojo"><svg class="ico"><use href="#i-belt"></use></svg> ハンズオン道場</a>
+  </div>
+  <div class="tab-content" id="tabcontent-study">
+    <div class="quiz-layout" id="study-layout"></div>
   </div>
   <div class="tab-content active" id="tabcontent-fc">
     <div class="quiz-layout" id="fc-container"></div>
@@ -121,16 +125,18 @@
 
 <!-- 読み込み順は固定。cert.js を先に読むことで保存先を1箇所で決められる。 -->
 <script src="../_engine/store.js?v=1"></script>
-<script src="cert.js?v=2"></script>
+<script src="cert.js?v=3"></script>
 <script>
   window.SAFESTORE_HOME_DOC = window.CERT.doc;   // app/notebook-fe
   window.SAFESTORE_STANDALONE = true;            // 本番運用（他ドキュメントからの取り込みをしない）
 </script>
 <script src="../_engine/safe-store.js?v=3"></script>
 <script src="data.js?v=1"></script>
-<script src="../_engine/engine.js?v=11"></script>
+<script src="../_engine/engine.js?v=12"></script>
 <script src="../_engine/engine-formats.js?v=1"></script>
 <script src="../_engine/engine-pseudo.js?v=1"></script>
-<script src="../_engine/boot.js?v=2"></script>
+<script src="../_engine/engine-calc.js?v=1"></script>
+<script src="../_engine/engine-study.js?v=1"></script>
+<script src="../_engine/boot.js?v=3"></script>
 </body>
 </html>

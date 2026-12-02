@@ -429,7 +429,7 @@ function weakTests(){
   section('全資格で弱点診断が落ちないこと');
   [['aws/clf', 'CLF-C02', ['_engine/engine-formats.js']],
    ['itpass',  'ITパスポート', ['_engine/engine-formats.js']],
-   ['fe',      '基本情報',    ['_engine/engine-formats.js', '_engine/engine-pseudo.js']],
+   ['fe',      '基本情報',    ['_engine/engine-formats.js', '_engine/engine-pseudo.js', '_engine/engine-calc.js', '_engine/engine-study.js']],
    ['aws/saa', 'SAA-C03',     []],
    ['aws/soa', 'SOA-C03',     []],
    ['ap',      '応用情報',    []],
@@ -519,11 +519,11 @@ function allTabsTests(){
 
   const RENDERS = ['renderFc', 'renderQuizHome', 'renderScenarioHome', 'renderMultiHome',
                    'renderWeak', 'renderCheatsheet', 'renderOrderingHome', 'renderMatchingHome',
-                   'renderPseudoHome', 'openHiddenCards', 'openHiddenMultiQ'];
+                   'renderPseudoHome', 'openHiddenCards', 'openHiddenMultiQ', 'renderStudyHome'];
 
   [['aws/clf', 'CLF-C02',      ['_engine/engine-formats.js']],
    ['itpass',  'ITパスポート',  ['_engine/engine-formats.js']],
-   ['fe',      '基本情報',      ['_engine/engine-formats.js', '_engine/engine-pseudo.js']],
+   ['fe',      '基本情報',      ['_engine/engine-formats.js', '_engine/engine-pseudo.js', '_engine/engine-calc.js', '_engine/engine-study.js']],
    ['aws/saa', 'SAA-C03',       []],
    ['aws/soa', 'SOA-C03',       []],
    ['ap',      '応用情報',      []],

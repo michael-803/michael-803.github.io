@@ -484,6 +484,7 @@ function renderFc(){
           <button class="fc-menu-item${reverseMode?' on':''}" role="menuitem" onclick="closeFcMenu();toggleReverse()">${ico('repeat')} ${reverseMode?'意味→用語':'用語→意味'}</button>
           <div class="fc-menu-divider"></div>
           <button class="fc-menu-item" role="menuitem" onclick="closeFcMenu();openAddForm()">${ico('plus')} カードを追加</button>
+          <button class="fc-menu-item" role="menuitem" onclick="closeFcMenu();openBulkForm()">${ico('card-stack')} まとめて追加（貼り付け）</button>
           <button class="fc-menu-item" role="menuitem" onclick="closeFcMenu();openHiddenCards()">${ico('archive')} 非表示にしたカード（${hiddenCount}）</button>
         </div>
       </div>
@@ -549,7 +550,95 @@ function renderFc(){
         <button class="btn btn-primary" onclick="submitCard()" style="width:auto" id="add-card-btn">追加</button>
       </div>
     </div>
+
+    <div class="add-card-form" id="bulk-card-form">
+      <div class="form-group"><label>まとめて追加（1行に1枚）</label>
+        <textarea id="bulk-text" style="min-height:150px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;" placeholder="用語[タブ]意味　または　用語 | 意味&#10;例）&#10;スラッシング | 仮想記憶でページの入れ替えが多発し、処理がほとんど進まなくなる状態&#10;&#10;JSON（[{&quot;term&quot;:&quot;…&quot;,&quot;def&quot;:&quot;…&quot;,&quot;cat&quot;:&quot;カテゴリ名&quot;}]）も貼り付けられます。&#10;意味の中の \\n は改行になります。"></textarea>
+      </div>
+      <div class="form-group"><label>カテゴリ（行・JSONで指定が無いもの）</label>
+        <select id="bulk-cat">${FC_CATS_DEF.map(c=>`<option value="${escHtml(c.id)}"${formCatDefault===c.id?' selected':''}>${escHtml(c.name)}</option>`).join('')}</select>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-secondary" onclick="closeBulkForm()">キャンセル</button>
+        <button class="btn btn-primary" onclick="submitBulkCards()" style="width:auto">追加</button>
+      </div>
+    </div>
   </div>`;
+}
+
+// ─── まとめて追加（2026-12-02） ─────────────────────────────
+// 参考書やAIチャットで作った用語リストを、貼り付けて一度に独自カードにする。
+// 形式：①1行1枚の「用語[タブ]意味」または「用語 | 意味」（3列目にカテゴリ名を書いてもよい）
+//       ②JSON配列 [{term, def, cat}]（cat はカテゴリ名かカテゴリID）
+// 同じカテゴリに同じ用語がすでにあるもの（組み込み・独自とも）は追加しない。
+function openBulkForm(){
+  closeAddForm();
+  const f = document.getElementById('bulk-card-form');
+  if(f){ f.classList.add('open'); const t = document.getElementById('bulk-text'); if(t) t.focus(); }
+}
+function closeBulkForm(){
+  const f = document.getElementById('bulk-card-form');
+  if(f) f.classList.remove('open');
+}
+function resolveCatId(v){
+  if(!v) return null;
+  v = String(v).trim();
+  if(CAT_ID_TO_NAME[v]) return v;
+  if(CAT_NAME_TO_ID[v]) return CAT_NAME_TO_ID[v];
+  if(CAT_ID_TO_NAME['cat_' + v]) return 'cat_' + v;
+  return null;
+}
+// 返り値：[{term, def, cat|null}]。JSONとして読めない場合は null
+function parseBulkCards(text){
+  text = String(text || '').trim();
+  if(!text) return [];
+  const fixNl = s => String(s == null ? '' : s).replace(/\\n/g, '\n').trim();
+  if(text[0] === '[' || text[0] === '{'){
+    let arr;
+    try{ arr = JSON.parse(text); }catch(e){ return null; }
+    if(!Array.isArray(arr)) arr = [arr];
+    return arr.map(x => x && ({
+      term: fixNl(x.term || x['用語']),
+      def:  fixNl(x.def || x.meaning || x['意味']),
+      cat:  resolveCatId(x.cat || x.category || x['カテゴリ']),
+    })).filter(x => x && x.term && x.def);
+  }
+  return text.split(/\r?\n/).map(line => {
+    if(!line.trim()) return null;
+    let parts = line.split('\t');
+    if(parts.length < 2) parts = line.split(/\s*[|｜]\s*/);
+    if(parts.length < 2) return null;
+    let cat = null;
+    if(parts.length >= 3){
+      cat = resolveCatId(parts[parts.length - 1]);
+      if(cat) parts = parts.slice(0, -1);
+    }
+    return { term: fixNl(parts[0]), def: fixNl(parts.slice(1).join(' | ')), cat };
+  }).filter(x => x && x.term && x.def);
+}
+function submitBulkCards(){
+  const text = (document.getElementById('bulk-text') || {}).value;
+  const defCat = (document.getElementById('bulk-cat') || {}).value || (FC_CATS_DEF[0] || {}).id;
+  const rows = parseBulkCards(text);
+  if(rows === null){ toast('JSONとして読み取れませんでした','error'); return; }
+  if(!rows.length){ toast('追加できる行がありません（「用語 | 意味」の形で1行1枚）','error'); return; }
+  const norm = s => String(s).replace(/\s+/g, '').toLowerCase();
+  const existing = new Set(buildCards().map(c => c.catId + '\u0000' + norm(c.term)));
+  let added = 0, dup = 0;
+  const base = Date.now();
+  rows.forEach((r, i) => {
+    const cat = r.cat || defCat;
+    const k = cat + '\u0000' + norm(r.term);
+    if(existing.has(k)){ dup++; return; }
+    existing.add(k);
+    if(!state.customCards[cat]) state.customCards[cat] = [];
+    state.customCards[cat].push({id: base + '-' + i, term: r.term, def: r.def});
+    added++;
+  });
+  save();
+  closeBulkForm();
+  enterKey(currentKey);
+  toast(`${added}枚を追加しました` + (dup ? `（重複 ${dup}枚は追加せず）` : ''), added ? 'success' : 'error');
 }
 
 // ─── カード編集・削除・追加 ─────────────────────────────────
@@ -1264,6 +1353,7 @@ function renderScenarioSession(){
     </div>`;
   if(isMulti) window._scenarioMultiSelected = [];
   window._scenarioAnswered = false;
+  window._scenarioOrder = displayOrder;
 }
 function selectScenarioAnswer(idx){
   const sess = state.scenario.session;
@@ -1799,7 +1889,7 @@ function renderQuizHome(){
 
   el.innerHTML = `
     <div class="quiz-home">
-      <div class="quiz-home-title">${ico('doc-check')} CLF-C02 過去問チャレンジ</div>
+      <div class="quiz-home-title">${ico('doc-check')} ${escHtml(CERT.quizTitle || (CERT.name + ' 過去問チャレンジ'))}</div>
       <div class="quiz-home-sub">カテゴリを選んで学習するか、全問ランダムで挑戦できます。全 ${totalQ} 問収録。</div>
       ${statsHtml}
       ${reviewHtml}
@@ -1894,6 +1984,7 @@ function renderQuizSession(){
 
   if(isMulti) window._multiSelected = [];
   window._quizAnswered = false;
+  window._quizOrder = displayOrder;   // キーボードの A〜D は「表示位置」なので元の番号に引き直す
 }
 function selectAnswer(idx){
   const sess = state.quiz.session;
@@ -2052,8 +2143,11 @@ document.addEventListener('keydown', e=>{
     const map = {'a':0,'b':1,'c':2,'d':3,'e':4,'1':0,'2':1,'3':2,'4':3,'5':4};
     const idx = map[e.key.toLowerCase()];
     if(idx!==undefined && !window._quizAnswered){
-      const q = state.quiz.session.questions[state.quiz.session.index];
-      if(idx < q.o.length) selectAnswer(idx);
+      /* 2026-12-02 修正：選択肢は表示順をシャッフルしているので、押したキー（表示位置）を
+         元データの番号に引き直す。以前は元の番号をそのまま渡しており、画面の「A」と違う
+         選択肢が選ばれていた。 */
+      const orig = (window._quizOrder || [])[idx];
+      if(orig !== undefined) selectAnswer(orig);
     }
     return;
   }
@@ -2063,9 +2157,9 @@ document.addEventListener('keydown', e=>{
     const map = {'a':0,'b':1,'c':2,'d':3,'e':4,'1':0,'2':1,'3':2,'4':3,'5':4};
     const idx = map[e.key.toLowerCase()];
     if(idx!==undefined && !window._scenarioAnswered){
-      const q = state.scenario.session.questions[state.scenario.session.index];
-      if(idx < q.o.length) selectScenarioAnswer(idx);
+      const orig = (window._scenarioOrder || [])[idx];
+      if(orig !== undefined) selectScenarioAnswer(orig);
     }
   }
 });
-document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeAddForm(); closeHiddenCards(); } });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeAddForm(); closeBulkForm(); closeHiddenCards(); } });

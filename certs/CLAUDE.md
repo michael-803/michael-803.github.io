@@ -25,6 +25,8 @@ michael-803.github.io/
       engine.js         単語帳・4択・複数選択・シナリオ・弱点診断・チートシート
       engine-formats.js 順序・マッチング
       engine-pseudo.js  FE/AP 科目B（擬似言語）
+      engine-calc.js    計算ドリル（数値を毎回引き直す生成器。features.calc）
+      engine-study.js   今日の学習：間隔反復・弱点討伐・ミックス・クエスト（features.study）
       mock.js mock.css  模試（タイマー・組み立て・採点・履歴・誤答プール）
       boot.js           ブートと保存項目の定義（PERSIST_DEFAULTS が唯一の定義箇所）
       safe-store.js     Firestore 保存（3層防御）
@@ -63,8 +65,18 @@ node _tools/verify-custom-engine.js   # 実 engine.js で全資格×全タブを
 node _tools/verify-mock.js            # 模試の組み立て・配分・採点（全形式）
 node _tools/verify-custom.js          # ユーザー作成資格の純関数
 node _tools/verify-custom-page.js     # ユーザー作成資格のページ
+node _tools/verify-study.js           # 今日の学習・計算ドリル（計算は問題文から独立に検算）
 ```
 `--live` 付きの検証は Firestore の `-dev` 名前空間だけを使い、本番が変わらないことを照合する。
+
+## 今日の学習・計算ドリル（2026-12-02 追加）
+
+今は FE だけで有効。他資格で使うときは、`index.html` に `tab-study`／`tabcontent-study`（中に `study-layout`）と
+2ファイルの `<script>`（engine-pseudo の後・boot の前）を足し、`cert.js` に `features.study/calc` と `CERT.study`（表示名・クエスト）を書く。
+
+- SRS は `state.srs['<形式>:<ID>']`。既存の記録関数（`recordAnswer` など・`markKnow`）を包んで相乗りしているので、どのタブで解いても復習日が進む。記録関数を作り替えるときは engine-study.js の `hookRecorders` も見る
+- 計算の生成器の `id` は学習記録のキー。振り直さない。生成器を足したら `verify-study.js` の `checks` に独立検算を1つ足す
+- 誤答は「よくある間違い方」から作り、解説で1つずつ名指しする（作問ルール6・7）。「1.0000」「0」のような一目で外せる値は引き直す
 
 ## 地雷（必ず守る）
 
@@ -81,7 +93,8 @@ node _tools/verify-custom-page.js     # ユーザー作成資格のページ
 | 資格 | 状態 |
 |---|---|
 | CLF-C02 | 完成（合格済み・復習用） |
-| ITパスポート・FE・AP・SAA-C03・SOA-C03・SAP-C02 | 第1弾完成 |
+| FE | 第1弾完成＋今日の学習・計算ドリル（2026-12-02） |
+| ITパスポート・AP・SAA-C03・SOA-C03・SAP-C02 | 第1弾完成 |
 | SCS-C03 | 制作中。第2チャンクまで（模試の母集団106問／目標195問） |
 | 情報処理安全確保支援士・システムアーキテクト・DOP-C02 | 未着手（DOP は条件付き） |
 

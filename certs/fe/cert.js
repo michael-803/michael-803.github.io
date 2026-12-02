@@ -39,6 +39,21 @@ window.CERT = {
     cheatsheet: true,
     mock:       true,    // fe/mock-exam.html（科目A・科目Bの2部構成。下の CERT.mock を参照）
     dojo:       false,
+    study:      true,    // 今日の学習（間隔反復・弱点討伐・ミックス。_engine/engine-study.js）
+    calc:       true,    // 計算ドリル（数値が毎回変わる。_engine/engine-calc.js）
+  },
+
+  quizTitle: '科目A 四択問題',
+
+  /* 今日の学習タブの設定（_engine/engine-study.js）
+     クエストは学習計画の「1日の最低ライン」：単語帳20枚・科目A10問・科目B3問 */
+  study: {
+    labels: { fc:'単語帳', quiz:'科目A', scenario:'シナリオ', pseudo:'科目B', calc:'計算' },
+    quests: [
+      { label:'単語帳を20枚',           kinds:['fc'], n:20 },
+      { label:'科目A（四択・シナリオ・計算）を10問', kinds:['quiz','scenario','calc'], n:10 },
+      { label:'科目B（擬似言語）を3問',   kinds:['pseudo'], n:3 },
+    ],
   },
 
   /* ── 模擬試験の設定（_engine/mock.js が読む。CLAUDE.md 第20節・第30節） ──

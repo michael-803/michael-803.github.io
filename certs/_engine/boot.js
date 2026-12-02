@@ -2,7 +2,8 @@
    boot.js — 全資格共通のブート処理と保存項目の定義
 
    読み込み順： store.js → safe-store.js → cert.js → data.js
-                → engine.js → engine-formats.js → boot.js
+                → engine.js → engine-formats.js →（engine-pseudo.js →
+                  engine-calc.js → engine-study.js）→ boot.js
 
    保存先は各HTMLが読み込み前に設定する window.SAFESTORE_HOME_DOC
    （資格ごとに別ドキュメント。CLAUDE.md 10-5節）。
@@ -33,6 +34,10 @@ const PERSIST_DEFAULTS = {
   multiQEdits:   {},
   hiddenMultiQ:  [],
   customMultiQ:  [],
+  // 今日の学習（engine-study.js・2026-12-02）。資格が使わなくても空のまま保存されるだけ
+  srs:           {},                        // 間隔反復 { '<形式>:<ID>': {b,d,l,u,s} }
+  studyLog:      {},                        // 日別の解答数（クエスト・連続日数）
+  calcStats:     {answered:{}, wrong:[]},   // 計算ドリル（engine-calc.js）
 };
 
 /* 既定値は使い回すと参照が共有されてしまうため、都度コピーを作る */

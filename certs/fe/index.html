@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../_engine/theme.css?v=2">
-<link rel="stylesheet" href="../_engine/app.css?v=13">
+<link rel="stylesheet" href="../_engine/app.css?v=15">
 <script src="../_engine/icons.js?v=2"></script>
 </head>
 <body>
@@ -42,6 +42,7 @@
   <!-- 無効な機能のタブは engine.js の applyFeatureToggles() が自動で隠す -->
   <div class="tab-bar" role="tablist">
     <button class="tab-btn" onclick="switchTab('study')" id="tab-study" role="tab"><svg class="ico"><use href="#i-bolt"></use></svg> 今日の学習</button>
+    <button class="tab-btn" onclick="switchTab('drill')" id="tab-drill" role="tab"><svg class="ico"><use href="#i-bar-chart"></use></svg> 計算</button>
     <button class="tab-btn active" onclick="switchTab('fc')" id="tab-fc" role="tab"><svg class="ico"><use href="#i-card-stack"></use></svg> 単語帳</button>
     <button class="tab-btn" onclick="switchTab('quiz')" id="tab-quiz" role="tab"><svg class="ico"><use href="#i-doc-check"></use></svg> 科目A</button>
     <button class="tab-btn" onclick="switchTab('pseudo')" id="tab-pseudo" role="tab"><svg class="ico"><use href="#i-code"></use></svg> 科目B</button>
@@ -56,6 +57,9 @@
   </div>
   <div class="tab-content" id="tabcontent-study">
     <div class="quiz-layout" id="study-layout"></div>
+  </div>
+  <div class="tab-content" id="tabcontent-drill">
+    <div class="quiz-layout" id="drill-layout"></div>
   </div>
   <div class="tab-content active" id="tabcontent-fc">
     <div class="quiz-layout" id="fc-container"></div>
@@ -125,18 +129,20 @@
 
 <!-- 読み込み順は固定。cert.js を先に読むことで保存先を1箇所で決められる。 -->
 <script src="../_engine/store.js?v=1"></script>
-<script src="cert.js?v=3"></script>
+<script src="cert.js?v=4"></script>
 <script>
   window.SAFESTORE_HOME_DOC = window.CERT.doc;   // app/notebook-fe
   window.SAFESTORE_STANDALONE = true;            // 本番運用（他ドキュメントからの取り込みをしない）
 </script>
 <script src="../_engine/safe-store.js?v=3"></script>
 <script src="data.js?v=1"></script>
-<script src="../_engine/engine.js?v=12"></script>
+<script src="../_engine/engine.js?v=13"></script>
 <script src="../_engine/engine-formats.js?v=1"></script>
 <script src="../_engine/engine-pseudo.js?v=1"></script>
 <script src="../_engine/engine-calc.js?v=1"></script>
 <script src="../_engine/engine-study.js?v=1"></script>
-<script src="../_engine/boot.js?v=3"></script>
+<script src="../_engine/drill-gens.js?v=1"></script>
+<script src="../_engine/engine-drill.js?v=1"></script>
+<script src="../_engine/boot.js?v=4"></script>
 </body>
 </html>

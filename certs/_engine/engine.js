@@ -370,6 +370,8 @@ function markKnow(didKnow){
   const card = deck[order[pos]];
   if(!stats[card.id]) stats[card.id] = { ok:0, ng:0 };
   if(didKnow) stats[card.id].ok++; else stats[card.id].ng++;
+  if(didKnow) fcRound.ok++; else fcRound.ng++;
+  const wasLast = pos === order.length - 1;
 
   markAnswered(card.id);
 
@@ -380,6 +382,12 @@ function markKnow(didKnow){
     persistProgress();
     renderFc();
     toast(ico('confetti')+' 苦手を克服！リストから外れました');
+  } else if(wasLast && currentKey !== CAT_WEAK && fcView === 'study'){
+    // 1周終わり：まとめを出す。次に始めるときは1枚目から
+    pos = 0; flipped = false;
+    persistProgress();
+    fcView = 'done';
+    renderFc();
   } else {
     fcNext();
   }
@@ -414,10 +422,173 @@ function toggleReverse(){
   toast(reverseMode ? '意味 → 用語 モード' : '用語 → 意味 モード');
 }
 
+// ─── 単語帳：範囲を選ぶ画面 → 単語帳だけの画面（2026-12-15・Quizlet 型） ─────
+// 以前は1画面にカテゴリのチップ・苦手・メニュー・カードを全部並べていて、
+// スマホではカードまでが遠く、ごちゃごちゃしていた。
+//   'pick'  … 範囲（カテゴリ／苦手だけ）と出し方を選ぶ。カードは出さない
+//   'study' … カードとわかる／わからないだけ。✕で範囲選びへ戻る
+//   'done'  … 1周終わったときのまとめ
+let fcView = 'pick';
+let fcPick = null;        // 選んでいるカテゴリID（Set）。null＝まだ触っていない → 前回の範囲を初期値に
+let fcPickWeak = false;   // 「苦手だけ」を選んでいるか
+let fcPickShuffle = null; // シャッフルするか（null＝前回の設定）
+let fcRound = {ok:0, ng:0};
+
+function fcPickInit(){
+  if(fcPick) return;
+  fcPickWeak = currentKey === CAT_WEAK;
+  fcPick = new Set(fcPickWeak ? [] : catsFromKey(currentKey));
+}
+function fcPickKey(){ return fcPickWeak ? CAT_WEAK : keyFromCats([...fcPick]); }
+function fcTogglePickCat(catId){
+  fcPickInit();
+  fcPickWeak = false;
+  if(fcPick.has(catId)) fcPick.delete(catId); else fcPick.add(catId);
+  renderFc();
+}
+function fcPickAll(){ fcPickInit(); fcPickWeak = false; fcPick.clear(); renderFc(); }
+function fcPickWeakOnly(){ fcPickInit(); fcPickWeak = !fcPickWeak; renderFc(); }
+function fcSetReverse(v){
+  const key = fcPickKey();
+  getProgress(key).reverse = !!v;
+  if(key === currentKey) reverseMode = !!v;
+  save(); renderFc();
+}
+function fcSetShuffle(v){ fcPickShuffle = !!v; renderFc(); }
+
+// 選んだ範囲で始める。resume=true なら前回の続きから、false なら1枚目から
+function fcStart(resume){
+  fcPickInit();
+  const key = fcPickKey();
+  persistProgress();
+  const prog = getProgress(key);
+  const wantShuffle = fcPickShuffle === null ? !!prog.shuffled : fcPickShuffle;
+  if(!resume){
+    prog.pos = 0;
+    prog.answeredIds = [];
+    prog.shuffled = wantShuffle;
+    const d = computeDeck(key);
+    prog.orderIds = (wantShuffle ? shuffled(d.slice()) : d).map(c => c.id);
+  }
+  fcRound = {ok:0, ng:0};
+  fcView = 'study';
+  enterKey(key);   // 中で renderFc() する
+  persistProgress();
+  const pane = document.getElementById('tabcontent-fc');
+  if(pane) pane.scrollIntoView({block:'start'});
+}
+function fcBackToPicker(){
+  if(fcView === 'study') persistProgress();
+  fcView = 'pick';
+  fcPick = null; fcPickShuffle = null;
+  renderFc();
+}
+
+function fcRangeName(key){
+  if(key === CAT_WEAK) return '苦手だけ';
+  if(key === CAT_ALL) return '全カテゴリ';
+  return catsFromKey(key).map(id => CAT_ID_TO_NAME[id]).join('・');
+}
+
+function renderFcPicker(el){
+  fcPickInit();
+  const all = currentCards();
+  const key = fcPickKey();
+  const n = computeDeck(key).length;
+  const prog = (state.fcProgress || {})[key];
+  const canResume = prog && prog.pos > 0 && (prog.orderIds || []).length && n > 1;
+  const rev = !!(prog && prog.reverse);
+  const shuf = fcPickShuffle === null ? !!(prog && prog.shuffled) : fcPickShuffle;
+  const wc = weakCount();
+  const hiddenCount = (state.hiddenCards || []).length;
+  const anyCat = fcPick.size > 0;
+
+  const rows = FC_CATS_DEF.map(c => {
+    const cards = all.filter(x => x.catId === c.id);
+    const tried = cards.filter(x => stats[x.id]);
+    const known = tried.filter(x => stats[x.id].ok > stats[x.id].ng).length;
+    const weak  = tried.filter(x => stats[x.id].ng > stats[x.id].ok).length;
+    const on = !fcPickWeak && fcPick.has(c.id);
+    const pct = v => cards.length ? (v / cards.length * 100) : 0;
+    return `<button class="fcp-row${on ? ' on' : ''}" onclick="fcTogglePickCat('${escAttr(c.id)}')" aria-pressed="${on}">
+      <span class="fcp-check">${on ? '✓' : ''}</span>
+      <span class="fcp-name">${escHtml(c.name)}</span>
+      <span class="fcp-count">${cards.length}枚</span>
+      <span class="fcp-bar" aria-hidden="true"><i class="k" style="width:${pct(known)}%"></i><i class="w" style="width:${pct(weak)}%"></i></span>
+      <span class="fcp-sub">覚えた ${known}${weak ? `・苦手 ${weak}` : ''}</span>
+    </button>`;
+  }).join('');
+
+  const formCatDefault = fcPick.size ? [...fcPick].sort()[0] : FC_CATS_DEF[0].id;
+  el.innerHTML = `
+  <div class="fc-player fcp">
+    <div class="fcp-head">
+      <div class="fcp-title">単語帳</div>
+      <div class="fcp-total">${all.length}枚</div>
+    </div>
+
+    <div class="fcp-sec">範囲を選ぶ</div>
+    <div class="fcp-quick">
+      <button class="fcp-chip${!fcPickWeak && !anyCat ? ' on' : ''}" onclick="fcPickAll()">全カテゴリ（${all.length}）</button>
+      <button class="fcp-chip weak${fcPickWeak ? ' on' : ''}" onclick="fcPickWeakOnly()" ${wc ? '' : 'disabled'}>${ico('flame')} 苦手だけ（${wc}）</button>
+    </div>
+    <div class="fcp-list${fcPickWeak ? ' dim' : ''}">${rows}</div>
+    <div class="fcp-hint">カテゴリはいくつでも選べます。何も選ばなければ全カテゴリ。</div>
+
+    <div class="fcp-sec">出し方</div>
+    <div class="fcp-opts">
+      <div class="fcp-seg" role="group" aria-label="出題の向き">
+        <button class="${rev ? '' : 'on'}" onclick="fcSetReverse(false)">用語 → 意味</button>
+        <button class="${rev ? 'on' : ''}" onclick="fcSetReverse(true)">意味 → 用語</button>
+      </div>
+      <div class="fcp-seg" role="group" aria-label="順番">
+        <button class="${shuf ? '' : 'on'}" onclick="fcSetShuffle(false)">順番どおり</button>
+        <button class="${shuf ? 'on' : ''}" onclick="fcSetShuffle(true)">${ico('shuffle')} シャッフル</button>
+      </div>
+    </div>
+
+    <div class="fcp-start">
+      ${canResume ? `<button class="btn btn-primary" onclick="fcStart(true)">続きから（${Math.min(prog.pos + 1, n)} / ${n}）</button>
+        <button class="btn btn-secondary" onclick="fcStart(false)">最初から始める</button>`
+      : `<button class="btn btn-primary" onclick="fcStart(false)" ${n ? '' : 'disabled'}>${n ? `${n}枚で始める` : 'カードがありません'}</button>`}
+      <div class="fcp-range">${escHtml(fcRangeName(key))}</div>
+    </div>
+
+    <div class="fcp-links">
+      <button class="card-action-btn" onclick="openAddForm()">${ico('plus')} カードを追加</button>
+      <button class="card-action-btn" onclick="openBulkForm()">${ico('card-stack')} まとめて追加</button>
+      <button class="card-action-btn" onclick="openHiddenCards()">${ico('archive')} 非表示（${hiddenCount}）</button>
+    </div>
+    ${fcFormsHtml(formCatDefault)}
+  </div>`;
+}
+
+function renderFcDone(el){
+  const total = fcRound.ok + fcRound.ng;
+  const wc = weakCount();
+  el.innerHTML = `
+  <div class="fc-player fcp-done">
+    <div class="fcp-done-title">1周しました</div>
+    <div class="fcp-done-range">${escHtml(fcRangeName(currentKey))}・${deck.length}枚</div>
+    <div class="fcp-done-nums">
+      <div><b style="color:var(--ok)">${fcRound.ok}</b><span>わかる</span></div>
+      <div><b style="color:var(--ng)">${fcRound.ng}</b><span>わからない</span></div>
+    </div>
+    ${total < deck.length ? `<div class="fcp-hint" style="text-align:center">答えずに飛ばしたカードは数えていません</div>` : ''}
+    <div class="fcp-start">
+      ${wc ? `<button class="btn btn-primary" onclick="fcPick=new Set();fcPickWeak=true;fcPickShuffle=true;fcStart(false)">${ico('flame')} 苦手だけ復習（${wc}枚）</button>` : ''}
+      <button class="btn ${wc ? 'btn-secondary' : 'btn-primary'}" onclick="fcPickInit();fcStart(false)">もう1周</button>
+      <button class="btn btn-secondary" onclick="fcBackToPicker()">範囲を選び直す</button>
+    </div>
+  </div>`;
+}
+
 // ─── 単語帳レンダリング ───────────────────────────────────
 function renderFc(){
   const el = document.getElementById('fc-container');
   if(!el) return;
+  if(fcView === 'pick'){ renderFcPicker(el); return; }
+  if(fcView === 'done'){ renderFcDone(el); return; }
   const wc = weakCount();
   const hiddenCount = (state.hiddenCards||[]).length;
   const prog = getProgress(currentKey);
@@ -470,33 +641,30 @@ function renderFc(){
   const formCatDefault = selectedCats.size ? [...selectedCats].sort()[0] : FC_CATS_DEF[0].id;
 
   el.innerHTML = `
-  <div class="fc-player">
-    ${catSummary}
-    <div class="fc-chips quick-tags${catPickerOpen?' open':''}">${chips}</div>
-    ${multiBar}
-
-    <div class="fc-toolbar">
-      <button class="btn-icon${isWeakView?' weak-on':''}" onclick="toggleWeakView()" title="苦手カードのみ表示">${ico('flame')} 苦手のみ（${wc}）</button>
+  <div class="fc-player fc-study">
+    <div class="fcs-top">
+      <button class="btn-icon fcs-close" onclick="fcBackToPicker()" aria-label="範囲選びに戻る">✕</button>
+      <div class="fcs-range">${escHtml(fcRangeName(currentKey))}</div>
       <div class="fc-menu-wrap" id="fc-menu-wrap">
         <button class="btn-icon" onclick="toggleFcMenu()" id="fc-menu-btn" aria-haspopup="true" aria-expanded="false" aria-label="その他の操作">${ico('more')}</button>
         <div class="fc-menu" id="fc-menu" role="menu">
-          <button class="fc-menu-item${prog.shuffled?' on':''}" role="menuitem" onclick="closeFcMenu();toggleShuffle()">${ico('shuffle')} シャッフル${prog.shuffled?'（ON）':''}</button>
+          <button class="fc-menu-item${prog.shuffled?' on':''}" role="menuitem" onclick="closeFcMenu();toggleShuffle()">${ico('shuffle')} 残りをシャッフル${prog.shuffled?'（ON）':''}</button>
           <button class="fc-menu-item${reverseMode?' on':''}" role="menuitem" onclick="closeFcMenu();toggleReverse()">${ico('repeat')} ${reverseMode?'意味→用語':'用語→意味'}</button>
-          <div class="fc-menu-divider"></div>
-          <button class="fc-menu-item" role="menuitem" onclick="closeFcMenu();openAddForm()">${ico('plus')} カードを追加</button>
-          <button class="fc-menu-item" role="menuitem" onclick="closeFcMenu();openBulkForm()">${ico('card-stack')} まとめて追加（貼り付け）</button>
-          <button class="fc-menu-item" role="menuitem" onclick="closeFcMenu();openHiddenCards()">${ico('archive')} 非表示にしたカード（${hiddenCount}）</button>
+          ${card ? `<div class="fc-menu-divider"></div>
+          <button class="fc-menu-item" role="menuitem" onclick="closeFcMenu();editCard(cardById('${escAttr(card.id)}'))">${ico('pencil')} このカードを編集</button>
+          <button class="fc-menu-item" role="menuitem" onclick="closeFcMenu();deleteCard(cardById('${escAttr(card.id)}'))">${ico('trash')} このカードを削除</button>` : ''}
         </div>
       </div>
     </div>
-    <hr class="fc-divider">
+    <div class="fcs-prog"><div style="width:${total ? (pos + 1) / total * 100 : 0}%"></div></div>
+
 
     ${total === 0 ? `
       <div class="empty-state">
         <div class="empty-icon">${isWeakView ? ico('confetti') : ico('empty-box')}</div>
         <div class="empty-title">${isWeakView ? '苦手カードはありません！' : 'カードがありません'}</div>
-        <div class="empty-sub">${isWeakView ? '全ての苦手を克服しました。' : 'カテゴリを変えるかカードを追加してください。'}</div>
-        ${isWeakView ? '<button class="btn btn-secondary" style="width:auto" onclick="toggleWeakView()">全カードに戻る</button>' : ''}
+        <div class="empty-sub">${isWeakView ? '全ての苦手を克服しました。' : '範囲を選び直すかカードを追加してください。'}</div>
+        <button class="btn btn-secondary" style="width:auto" onclick="fcBackToPicker()">範囲を選び直す</button>
       </div>
     ` : `
       <div class="fc-meta">
@@ -529,14 +697,17 @@ function renderFc(){
         <button class="btn-study btn-know" id="btn-know-ok" onclick="markKnow(true)" ${flipped?'':'disabled'}>わかる ✓</button>
         <button class="btn-prev" onclick="fcNext()" aria-label="次のカード">→</button>
       </div>
-      <div style="text-align:center;margin-top:10px;">
-        <button class="card-action-btn" onclick="editCard(cardById('${escAttr(card.id)}'))">${ico('pencil')} 編集</button>
-        <button class="card-action-btn del" onclick="deleteCard(cardById('${escAttr(card.id)}'))">${ico('trash')} 削除</button>
-      </div>
     `}
 
     ${total > 0 ? `<div class="kbd-hint"><kbd>Space</kbd> めくる ・ <kbd>1</kbd> わからない ・ <kbd>2</kbd> わかる ・ <kbd>←</kbd><kbd>→</kbd> 移動 ・ <kbd>R</kbd> 反転 ・ <kbd>S</kbd> シャッフル</div>` : ''}
 
+    ${fcFormsHtml(formCatDefault)}
+  </div>`;
+}
+
+// 追加フォーム（1枚・まとめて）。範囲選びの画面と学習画面の両方に置く
+function fcFormsHtml(formCatDefault){
+  return `
     <div class="add-card-form" id="add-card-form">
       <div class="form-row">
         <div class="form-group"><label>用語</label><textarea id="new-term" class="ta-term" placeholder="用語（改行できます）"></textarea></div>
@@ -563,7 +734,7 @@ function renderFc(){
         <button class="btn btn-primary" onclick="submitBulkCards()" style="width:auto">追加</button>
       </div>
     </div>
-  </div>`;
+`;
 }
 
 // ─── まとめて追加（2026-12-02） ─────────────────────────────
@@ -2128,6 +2299,9 @@ document.addEventListener('keydown', e=>{
   const scenarioActive = document.getElementById('tabcontent-scenario').classList.contains('active');
 
   if(fcActive){
+    if(fcView === 'pick'){ if(e.key==='Enter' && !e.target.closest('button')){ e.preventDefault(); fcStart(false); } return; }
+    if(fcView !== 'study') return;
+    if(e.key==='Escape'){ fcBackToPicker(); return; }
     if(e.code==='Space'){ e.preventDefault(); fcFlip(); }
     else if(e.key==='1' && flipped) markKnow(false);
     else if(e.key==='2' && flipped) markKnow(true);

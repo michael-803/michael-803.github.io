@@ -556,3 +556,168 @@ textarea{resize:vertical;min-height:88px;}
   .calc-grid{grid-template-columns:1fr 1fr;}
   .mastery-row{grid-template-columns:72px 1fr;}
 }
+
+/* ── 計算タブ（engine-drill.js・2026-12-10） ──────────────────
+   主役は「打ち込んだ答え」と「経過時間」。電卓の表示窓のように数字を大きく等幅で出す。
+   難易度の色：初級=ok 中級=blue 上級=orange アポカリプス=ng（状態の色と意味を兼ねない所でだけ使う） */
+.drill-home,.drill-q,.drill-result{max-width:720px;margin:0 auto;}
+.drill-hero{margin:4px 0 14px;}
+.drill-hero-title{font-family:var(--disp);font-size:20px;font-weight:700;}
+.drill-hero-sub{font-size:12.5px;color:var(--dim);margin-top:2px;}
+.drill-dim{color:var(--dim);font-weight:400;font-size:12px;}
+.drill-lv-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.drill-lv{background:var(--card);border:1.5px solid var(--line);border-radius:var(--rs);color:var(--text);cursor:pointer;padding:9px 4px 7px;display:flex;flex-direction:column;align-items:center;gap:1px;font-family:var(--body);}
+.drill-lv-name{font-size:13px;font-weight:700;white-space:nowrap;}
+.drill-lv-clr{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;}
+.drill-lv.lv1.on{border-color:var(--ok);background:rgba(45,212,191,.12);}
+.drill-lv.lv2.on{border-color:var(--blue);background:rgba(56,189,248,.12);}
+.drill-lv.lv3.on{border-color:var(--orange);background:rgba(255,153,0,.12);}
+.drill-lv.lv4.on{border-color:var(--ng);background:rgba(255,107,107,.14);}
+.drill-lv-desc{font-size:12.5px;margin:8px 2px 0;}
+.drill-acts{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-top:14px;}
+.drill-field{font-size:11.5px;font-weight:700;color:var(--dim);margin:14px 0 6px;letter-spacing:.04em;}
+.drill-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;}
+.drill-theme{background:var(--card);border:1px solid var(--line);border-radius:var(--rs);color:var(--text);cursor:pointer;padding:9px 12px;text-align:left;display:flex;flex-direction:column;gap:3px;font-family:var(--body);transition:border-color .15s;}
+.drill-theme:hover{border-color:var(--orange);}
+.drill-theme.clr{border-color:rgba(45,212,191,.5);}
+.drill-theme-name{font-size:13.5px;font-weight:700;line-height:1.35;}
+.drill-star{color:var(--orange);margin-right:3px;}
+.drill-theme-meta{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;}
+.drill-dots{display:inline-flex;gap:3px;}
+.drill-dot{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--line);}
+.drill-dot.tried{border-color:var(--blue);}
+.drill-dot.clr{background:var(--ok);border-color:var(--ok);}
+.drill-note{font-size:11.5px;color:var(--dim);margin:16px 2px 8px;}
+
+.drill-top{display:flex;align-items:center;gap:10px;}
+.drill-prog{flex:1;height:5px;background:var(--card2);border-radius:3px;overflow:hidden;}
+.drill-prog div{height:100%;background:var(--orange);transition:width .3s;}
+.drill-count{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums;}
+.drill-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0 10px;}
+.drill-tag{font-size:11px;font-weight:700;padding:2px 9px;border-radius:10px;background:var(--card2);color:var(--dim);}
+.drill-tag.lv1{background:rgba(45,212,191,.16);color:var(--ok);}
+.drill-tag.lv2{background:rgba(56,189,248,.16);color:var(--blue);}
+.drill-tag.lv3{background:rgba(255,153,0,.16);color:var(--orange);}
+.drill-tag.lv4{background:rgba(255,107,107,.16);color:var(--ng);}
+.drill-tag.again{background:rgba(255,153,0,.16);color:var(--orange);}
+.drill-timer{margin-left:auto;font-family:var(--disp);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;}
+.drill-timer.over{color:var(--ng);}
+.drill-stem{font-size:15.5px;line-height:1.75;}
+.drill-table-wrap{overflow-x:auto;margin:10px 0 2px;}
+.drill-table{border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums;}
+.drill-table th,.drill-table td{border:1px solid var(--line);padding:5px 10px;text-align:center;white-space:nowrap;}
+.drill-table th{background:var(--card2);font-size:12px;color:var(--dim);}
+.drill-tools{display:flex;gap:6px;margin:10px 0 6px;}
+.drill-tool{background:transparent;border:1px solid var(--line);border-radius:14px;color:var(--dim);cursor:pointer;font-size:12px;padding:4px 12px;font-family:var(--body);}
+.drill-tool:hover{border-color:var(--orange);color:var(--text);}
+.drill-hint{background:var(--card2);border-left:3px solid var(--orange);border-radius:6px;font-size:12.5px;padding:8px 12px;margin-bottom:6px;}
+.drill-memo{position:relative;border:1px dashed var(--line);border-radius:var(--rs);margin-bottom:8px;touch-action:none;background:var(--bg);}
+.drill-memo canvas{display:block;}
+.drill-memo-clear{position:absolute;right:6px;top:6px;background:var(--card);}
+
+.drill-input-row{display:flex;align-items:center;gap:8px;margin-top:10px;}
+.drill-display{flex:1;min-height:56px;background:var(--bg);border:2px solid var(--orange);border-radius:var(--rs);font-family:var(--disp);font-size:28px;font-weight:700;letter-spacing:.03em;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:flex-end;padding:4px 14px;overflow-x:auto;white-space:nowrap;}
+.drill-ph{color:var(--dim);font-size:15px;font-weight:400;letter-spacing:0;}
+.drill-unit{font-size:14px;font-weight:700;color:var(--dim);white-space:nowrap;}
+.drill-input-hint{font-size:11.5px;color:var(--dim);margin:4px 2px 0;}
+.drill-pad{display:grid;gap:6px;margin-top:10px;}
+.drill-pad-bottom{display:grid;grid-template-columns:1fr 1fr 2fr;gap:6px;margin-top:6px;}
+.drill-key{background:var(--card);border:1px solid var(--line);border-radius:var(--rs);color:var(--text);cursor:pointer;font-family:var(--disp);font-size:21px;font-weight:700;min-height:52px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;}
+.drill-key:active{background:var(--card2);transform:scale(.97);}
+.drill-key.fn{color:var(--dim);font-size:18px;}
+.drill-key.go{background:var(--orange);border-color:var(--orange);color:#161006;font-family:var(--body);font-size:16px;}
+.drill-giveup{background:none;border:none;color:var(--dim);cursor:pointer;display:block;font-size:12px;margin:10px auto 0;text-decoration:underline;font-family:var(--body);}
+
+.drill-verdict{border-radius:var(--rs);padding:12px 14px;margin-top:12px;border:1.5px solid;}
+.drill-verdict.ok{border-color:var(--ok);background:rgba(45,212,191,.1);}
+.drill-verdict.ng{border-color:var(--ng);background:rgba(255,107,107,.1);}
+.drill-verdict-head{font-size:17px;font-weight:700;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;}
+.drill-verdict.ok .drill-verdict-head{color:var(--ok);}
+.drill-verdict.ng .drill-verdict-head{color:var(--ng);}
+.drill-verdict-time{font-size:12.5px;color:var(--text);font-weight:400;font-variant-numeric:tabular-nums;}
+.drill-verdict-time.over{color:var(--ng);}
+.drill-your{font-size:13px;color:var(--dim);margin-top:4px;}
+.drill-ans{font-size:15px;margin-top:4px;}
+.drill-ans b{font-family:var(--disp);font-size:20px;font-variant-numeric:tabular-nums;}
+.drill-steps{background:var(--card);border:1px solid var(--line);border-radius:var(--rs);padding:12px 14px;margin-top:10px;}
+.drill-steps-title{font-size:12px;font-weight:700;color:var(--dim);margin-bottom:4px;}
+.drill-steps ol{padding-left:20px;font-size:14px;line-height:1.75;font-variant-numeric:tabular-nums;}
+.drill-steps-hint{font-size:12px;color:var(--dim);border-top:1px solid var(--line);margin-top:8px;padding-top:8px;}
+.drill-next{margin-top:12px;}
+
+.drill-result{text-align:center;padding-top:10px;}
+.drill-result-score{font-family:var(--disp);font-size:56px;font-weight:700;line-height:1.1;}
+.drill-result-score span{font-size:24px;color:var(--dim);}
+.drill-result-sub{font-size:13px;color:var(--dim);margin-top:4px;}
+.drill-result .study-sec-title{justify-content:center;}
+.drill-result .drill-grid{text-align:left;}
+.drill-perfect{margin:18px 0;font-weight:700;color:var(--ok);}
+.drill-result-acts{display:flex;flex-direction:column;gap:8px;max-width:360px;margin:20px auto 0;}
+.drill-result-acts .btn{width:100%;}
+
+@media(max-width:680px){
+  .drill-acts{grid-template-columns:1fr 1fr;}
+  .drill-acts .study-act.primary{grid-column:1 / 3;}
+  .drill-grid{grid-template-columns:1fr 1fr;}
+  .drill-lv-name{font-size:11.5px;}
+  .drill-stem{font-size:15px;}
+  .drill-key{min-height:50px;}
+}
+@media(max-width:380px){ .drill-grid{grid-template-columns:1fr;} }
+
+/* ── 単語帳：範囲選び → 単語帳だけの画面（2026-12-15・Quizlet 型） ──────────
+   範囲選びでは「どこを・何枚」を先に決め、カードは出さない。
+   学習画面はカード・わかる／わからない・進捗だけ。操作はすべて ⋮ に寄せる。 */
+.fcp-head{display:flex;align-items:baseline;gap:10px;margin:2px 0 4px;}
+.fcp-title{font-family:var(--disp);font-size:22px;font-weight:700;}
+.fcp-total{color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums;}
+.fcp-sec{font-size:12px;font-weight:700;color:var(--dim);margin:18px 0 8px;letter-spacing:.04em;}
+.fcp-quick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
+.fcp-chip{background:var(--card);border:1.5px solid var(--line);border-radius:20px;color:var(--text);cursor:pointer;font-family:var(--body);font-size:13px;font-weight:700;padding:7px 14px;display:inline-flex;align-items:center;gap:5px;}
+.fcp-chip.on{border-color:var(--orange);background:rgba(255,153,0,.14);color:var(--orange);}
+.fcp-chip.weak.on{border-color:var(--ng);background:rgba(255,107,107,.14);color:var(--ng);}
+.fcp-chip:disabled{opacity:.4;cursor:not-allowed;}
+.fcp-list{display:flex;flex-direction:column;gap:6px;}
+.fcp-list.dim{opacity:.45;}
+.fcp-row{display:grid;grid-template-columns:24px 1fr auto;grid-template-rows:auto auto auto;gap:3px 10px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:var(--rs);color:var(--text);cursor:pointer;font-family:var(--body);padding:10px 13px;text-align:left;transition:border-color .15s;}
+.fcp-row:hover{border-color:rgba(255,153,0,.6);}
+.fcp-row.on{border-color:var(--orange);background:rgba(255,153,0,.08);}
+.fcp-check{grid-row:1 / 4;width:22px;height:22px;border-radius:6px;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#161006;}
+.fcp-row.on .fcp-check{background:var(--orange);border-color:var(--orange);}
+.fcp-name{font-size:14px;font-weight:700;line-height:1.35;}
+.fcp-count{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums;}
+.fcp-bar{grid-column:2 / 4;height:5px;background:var(--card2);border-radius:3px;overflow:hidden;display:flex;}
+.fcp-bar i{display:block;height:100%;}
+.fcp-bar i.k{background:var(--ok);}
+.fcp-bar i.w{background:var(--ng);}
+.fcp-sub{grid-column:2 / 4;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;}
+.fcp-hint{font-size:11.5px;color:var(--dim);margin-top:6px;}
+.fcp-opts{display:flex;flex-direction:column;gap:8px;}
+.fcp-seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border:1px solid var(--line);border-radius:var(--rs);padding:3px;gap:3px;}
+.fcp-seg button{background:none;border:none;border-radius:8px;color:var(--dim);cursor:pointer;font-family:var(--body);font-size:13px;font-weight:700;padding:9px 6px;display:inline-flex;align-items:center;justify-content:center;gap:5px;}
+.fcp-seg button.on{background:var(--card2);color:var(--text);box-shadow:inset 0 0 0 1px var(--orange);}
+/* 始めるボタンは画面の下に固定（親が overflow を持つので sticky は効かない） */
+.fcp{padding-bottom:150px;}
+.fcp .fcp-start{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;flex-direction:column;gap:8px;
+  padding:12px max(14px, calc((100vw - 680px) / 2)) calc(12px + env(safe-area-inset-bottom));
+  background:var(--bg2);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.35);}
+.fcp-start{display:flex;flex-direction:column;gap:8px;margin-top:20px;}
+.fcp-start .btn{width:100%;font-size:15px;padding:13px 20px;}
+.fcp-start .btn-secondary{padding:9px 20px;font-size:13px;}
+.fcp-range{font-size:11.5px;color:var(--dim);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.fcp-links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:6px;}
+
+.fcs-top{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.fcs-close{font-size:14px;flex:none;}
+.fcs-range{flex:1;min-width:0;font-size:13px;font-weight:700;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;}
+.fcs-prog{height:4px;background:var(--card2);border-radius:2px;overflow:hidden;margin-bottom:14px;}
+.fcs-prog div{height:100%;background:var(--orange);transition:width .25s;}
+
+.fcp-done{text-align:center;padding-top:16px;}
+.fcp-done-title{font-family:var(--disp);font-size:24px;font-weight:700;}
+.fcp-done-range{font-size:12.5px;color:var(--dim);margin-top:2px;}
+.fcp-done-nums{display:flex;justify-content:center;gap:28px;margin:22px 0 8px;}
+.fcp-done-nums div{display:flex;flex-direction:column;align-items:center;}
+.fcp-done-nums b{font-family:var(--disp);font-size:40px;line-height:1.1;font-variant-numeric:tabular-nums;}
+.fcp-done-nums span{font-size:12px;color:var(--dim);}
+.fcp-done .fcp-start{max-width:360px;margin:20px auto 0;}

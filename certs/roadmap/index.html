@@ -8,7 +8,7 @@
      資格ロードマップ管理アプリ。
      出典: 資格ロードマップの計画資料（ローカル管理・リポジトリには含めない）。
      単語帳・過去問系のStudy Deck（_engine/engine.js）とは完全に別物。
-     Firestoreを使わず、進捗（status）だけ localStorage に保存する
+     進捗（status）は _engine/cert-status.js で Firestore の app/cert-status に保存する（2026-12-15 から。以前は localStorage のみ）
      シンプルな作りでよいという仕様。
      ============================================================ -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -112,24 +112,27 @@ details[open] summary{margin-bottom:8px;}
   </details>
 </div>
 
-<script src="data.js?v=1"></script>
+<script src="../_engine/store.js?v=1"></script>
+<script src="../_engine/cert-status.js?v=1"></script>
+<script src="data.js?v=2"></script>
 <script>
-const STORE_KEY = 'roadmapStatusOverrides';
-function loadOverrides(){
-  try{ return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); }catch(e){ return {}; }
-}
-function saveOverrides(o){ localStorage.setItem(STORE_KEY, JSON.stringify(o)); }
-let overrides = loadOverrides();
+// 進捗は ../_engine/cert-status.js（Firestore に保存して端末間で共有。トップのバッジにも出る）
+let overrides = CertStatus.get();
 function statusOf(id){
   if(overrides[id]) return overrides[id];
   const c = ROADMAP_CERTS.find(x=>x.id===id);
-  return c ? c.status : '未着手';
+  const st = c ? c.status : '未着手';
+  return st === '取得済み' ? '合格済み' : st;
 }
 function setStatus(id, status){
   overrides[id] = status;
-  saveOverrides(overrides);
   render();
+  CertStatus.set(id, status).catch(()=>{
+    document.getElementById('warnings').insertAdjacentHTML('afterbegin',
+      '<div class="warn-banner"><svg class="ico"><use href="#i-warning"></use></svg><div>クラウドに保存できませんでした。この端末には保存済みです。通信できる所で開き直してください。</div></div>');
+  });
 }
+CertStatus.load(o=>{ overrides = o; render(); }).then(o=>{ overrides = o; render(); });
 
 const STATUS_OPTIONS = ['未着手','学習中','合格済み','保留'];
 const STATUS_CLASS = {未着手:'', 学習中:'st-active', 合格済み:'st-done', 保留:'st-hold'};

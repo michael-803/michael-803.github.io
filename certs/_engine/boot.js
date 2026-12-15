@@ -38,6 +38,7 @@ const PERSIST_DEFAULTS = {
   srs:           {},                        // 間隔反復 { '<形式>:<ID>': {b,d,l,u,s} }
   studyLog:      {},                        // 日別の解答数（クエスト・連続日数）
   calcStats:     {answered:{}, wrong:[]},   // 計算ドリル（engine-calc.js）
+  drillStats:    {},                        // 計算タブ（engine-drill.js・2026-12-10）{ '<テーマ>:<レベル>': {n,ok,r,t} }
 };
 
 /* 既定値は使い回すと参照が共有されてしまうため、都度コピーを作る */

@@ -14,7 +14,7 @@
 // icon: _engine/icons.js のシンボル名
 const ROADMAP_CERTS = [
   { id:'clf-c02', name_ja:'エーダブリューエス認定 クラウドプラクティショナー', name_en:'AWS Certified Cloud Practitioner',
-    code:'CLF-C02', category:'AWS', level:'Foundational', status:'取得済み', phase:'フェーズ0以前',
+    code:'CLF-C02', category:'AWS', level:'Foundational', status:'合格済み', phase:'フェーズ0以前',
     study_hours_min:null, study_hours_max:null,
     order:0, icon:'cloud', tone:'orange',
     note:'取得済み。クラウドの全体像を押さえる入口となる資格' },
@@ -26,7 +26,7 @@ const ROADMAP_CERTS = [
     note:'ITの基礎を分野横断で確認できる国家資格。ストラテジ・マネジメント・テクノロジの3分野に分野別の合格基準がある' },
 
   { id:'fe', name_ja:'基本情報技術者', code:null, category:'IPA', level:'レベル2',
-    status:'未着手', phase:'フェーズ1',
+    status:'学習中', phase:'フェーズ1',
     study_hours_min:150, study_hours_max:200,
     order:2, icon:'book', tone:'blue',
     note:'応用情報より先に取得すること。社内制度上の理由により、この順序を守る必要がある',

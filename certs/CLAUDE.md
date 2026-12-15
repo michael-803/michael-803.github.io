@@ -27,15 +27,17 @@ michael-803.github.io/
       engine-pseudo.js  FE/AP 科目B（擬似言語）
       engine-calc.js    計算ドリル（数値を毎回引き直す生成器。features.calc）
       engine-study.js   今日の学習：間隔反復・弱点討伐・ミックス・クエスト（features.study）
+      drill-gens.js engine-drill.js  計算タブ：数字を入力して答える・29テーマ×4段階（features.drill）
       mock.js mock.css  模試（タイマー・組み立て・採点・履歴・誤答プール）
       boot.js           ブートと保存項目の定義（PERSIST_DEFAULTS が唯一の定義箇所）
       safe-store.js     Firestore 保存（3層防御）
       custom-store.js cat-editor.js  ユーザー作成資格
+      cert-status.js    資格ごとの進捗（未着手・学習中・合格済み・保留）。Firestore app/cert-status。ロードマップで編集しトップのバッジに出す
     _tools/           検証スクリプトと作問ルール
     itpass/ fe/ ap/   国家資格
     aws/clf saa soa sap scs/   AWS資格
     custom/           ユーザー作成資格の一覧・作成フロー
-    roadmap/          資格ロードマップ管理（Study Deck とは独立。localStorage のみ）
+    roadmap/          資格ロードマップ管理（取得順・勉強時間・進捗。進捗だけ cert-status.js で共有）
 ```
 
 各資格フォルダ：`index.html`（ガワ）・`cert.js`（設定・機能トグル・模試設定）・`data.js`（問題とカード）・`mock-exam.html`。
@@ -66,6 +68,7 @@ node _tools/verify-mock.js            # 模試の組み立て・配分・採点�
 node _tools/verify-custom.js          # ユーザー作成資格の純関数
 node _tools/verify-custom-page.js     # ユーザー作成資格のページ
 node _tools/verify-study.js           # 今日の学習・計算ドリル（計算は問題文から独立に検算）
+node _tools/verify-drill.js           # 計算タブ（全テーマ×全レベルを別の解き方で検算・採点・テンキー）
 ```
 `--live` 付きの検証は Firestore の `-dev` 名前空間だけを使い、本番が変わらないことを照合する。
 
@@ -77,6 +80,19 @@ node _tools/verify-study.js           # 今日の学習・計算ドリル（計�
 - SRS は `state.srs['<形式>:<ID>']`。既存の記録関数（`recordAnswer` など・`markKnow`）を包んで相乗りしているので、どのタブで解いても復習日が進む。記録関数を作り替えるときは engine-study.js の `hookRecorders` も見る
 - 計算の生成器の `id` は学習記録のキー。振り直さない。生成器を足したら `verify-study.js` の `checks` に独立検算を1つ足す
 - 誤答は「よくある間違い方」から作り、解説で1つずつ名指しする（作問ルール6・7）。「1.0000」「0」のような一目で外せる値は引き直す
+
+## 計算タブ（2026-12-10 追加・FE のみ）
+
+四択の計算ドリル（engine-calc.js）とは別物。答えを自分で打ち込む。難易度は 初級・中級・上級（試験レベル）・アポカリプス。
+- 問題は `drill-gens.js` の `theme({id, field, name, star, hint, levels:{1..4}})`。各レベルの関数が `{q, type, ans, dp, keys, steps, p}` を返す（仕様は冒頭）。条件に合わない数値なら `null` を返せば引き直す
+- テーマを足したら `verify-drill.js` の `expect` に、`p` から**別の解き方で**答えを出す関数を足す（同じ式を写さない）
+- 記録は `state.drillStats['<テーマ>:<レベル>']`。テーマ id は振り直さない
+- 小数の答えで端数がちょうど5の負の値は、四捨五入の向きが人によって割れるので `isHalf` で引き直す
+
+## 単語帳の画面（2026-12-15 作り替え）
+
+単語帳タブは `fcView` で3画面を切り替える：`pick`（範囲と出し方を選ぶ。カードは出さない）→ `study`（カードとわかる／わからないだけ。✕で戻る、編集・削除は ⋮）→ `done`（1周のまとめ）。
+進捗（`fcProgress`・キー設計・シャッフルのトグル）は以前のまま。トップのバッジは `certs/index.html` の CERTS の `rid` で roadmap/data.js の id と結ぶ。
 
 ## 地雷（必ず守る）
 
@@ -93,7 +109,7 @@ node _tools/verify-study.js           # 今日の学習・計算ドリル（計�
 | 資格 | 状態 |
 |---|---|
 | CLF-C02 | 完成（合格済み・復習用） |
-| FE | 第1弾完成＋今日の学習・計算ドリル（2026-12-02） |
+| FE | 第1弾完成＋今日の学習・計算ドリル（2026-12-02）＋計算タブ（2026-12-10） |
 | ITパスポート・AP・SAA-C03・SOA-C03・SAP-C02 | 第1弾完成 |
 | SCS-C03 | 制作中。第2チャンクまで（模試の母集団106問／目標195問） |
 | 情報処理安全確保支援士・システムアーキテクト・DOP-C02 | 未着手（DOP は条件付き） |

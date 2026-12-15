@@ -2,7 +2,15 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../_engine/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Study Deck">
+<meta name="theme-color" content="#1C1F28">
+<script src="../../_engine/mobile.js?v=1"></script>
 <title>SCS-C03 Study Deck</title>
 <!-- ============================================================
      AWS Certified Security – Specialty（SCS-C03）学習アプリ。
@@ -16,19 +24,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../_engine/theme.css?v=2">
-<link rel="stylesheet" href="../../_engine/app.css?v=16">
+<link rel="stylesheet" href="../../_engine/app.css?v=17">
 <script src="../../_engine/icons.js?v=2"></script>
 </head>
 <body>
 <div class="app">
 <header>
-  <div class="logo"><div class="logo-icon"><svg class="ico"><use href="#i-lock"></use></svg></div><span class="logo-word"><span data-cert-name>SCS-C03</span> <span>Study Deck</span></span></div>
+  <a class="logo" href="../../index.html" aria-label="資格一覧へ戻る"><div class="logo-icon"><svg class="ico"><use href="#i-lock"></use></svg></div><span class="logo-word"><span data-cert-name>SCS-C03</span> <span>Study Deck</span></span></a>
   <div class="header-right">
     <div class="sync-indicator" id="sync-indicator" style="display:none;">
       <div class="sync-dot" id="sync-dot"></div><span id="sync-text">同期済み</span>
     </div>
-    <a class="btn-icon" href="../../index.html" aria-label="資格一覧へ"><svg class="ico"><use href="#i-home"></use></svg></a>
-    <button class="btn-icon" id="btn-home" onclick="goHome()" style="display:none;" aria-label="単語帳トップへ"><svg class="ico"><use href="#i-notebook"></use></svg></button>
   </div>
 </header>
 
@@ -121,7 +127,7 @@
 </script>
 <script src="../../_engine/safe-store.js?v=3"></script>
 <script src="data.js?v=1"></script>
-<script src="../../_engine/engine.js?v=14"></script>
+<script src="../../_engine/engine.js?v=15"></script>
 <script src="../../_engine/engine-formats.js?v=1"></script>
 <script src="../../_engine/boot.js?v=4"></script>
 </body>

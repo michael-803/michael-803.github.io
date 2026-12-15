@@ -423,85 +423,107 @@ function toggleReverse(){
   toast(reverseMode ? '意味 → 用語 モード' : '用語 → 意味 モード');
 }
 
-// ─── 左右スワイプ（2026-12-15・スマホ用） ─────────────────────
+// ─── 左右スワイプ（2026-12-15 追加・12-16 作り直し） ─────────────────────
 // カードを指で左右に払うと判定する（右＝わかる、左＝わからない）。Quizlet と同じ向き。
-//   ・動き始め 10px で「横か縦か」を決める。縦なら何もしない（ページや長い説明のスクロールに譲る）
-//   ・確定：カード幅の 28% 以上動かす、または 40px 以上をすばやく払う（0.5px/ms 以上）
+//   ・指が触れている間はカードが指についてくる。押さえたまま止めても、戻しても離すまで判定しない
+//   ・離したとき：カード幅の 28% 以上動いていれば確定。または 40px 以上を勢いよく払っていれば確定
 //   ・確定しなければ元の位置へ戻る。ドラッグの後の click（＝めくる）は打ち消す
-//   ・マウスでも同じように動く（PC で試せる）
+// ★ iPhone の Safari は、Pointer Events で横に動かすと途中で pointercancel を送ってくる
+//   （touch-action:pan-y でも方向を固定してくれない。WebKit bug 203335・232545）。
+//   これで「触れると一瞬動いてすぐ戻る」になっていた。指は Touch Events で受け、
+//   横と分かった時点から touchmove を preventDefault してブラウザに渡さない。マウスだけ Pointer Events。
 // el … 動かす要素（めくる 3D 回転とは別の、外側の箱）。opts.onSwipe(+1|-1)・opts.enabled()
 function attachSwipe(el, opts){
   if(!el || el._swipe) return;
   el._swipe = true;
-  const LOCK = 10, RATIO = 0.28, FLICK_PX = 40, FLICK_V = 0.5;
-  let id = null, sx = 0, sy = 0, dx = 0, dy = 0, t0 = 0, axis = null, lastX = 0, lastT = 0, v = 0, armed = 0, busy = false, suppress = false;
+  const LOCK = 8, RATIO = 0.28, FLICK_PX = 40, FLICK_V = 0.45;
+  let active = false, sx = 0, sy = 0, dx = 0, dy = 0, axis = null, lastX = 0, lastT = 0, v = 0, armed = 0, busy = false, suppress = false, mouseId = null;
   const tagL = el.querySelector('.swipe-tag.left'), tagR = el.querySelector('.swipe-tag.right');
   const paint = () => {
     const w = el.offsetWidth || 300, k = Math.max(-1, Math.min(1, dx / (w * RATIO)));
-    el.style.transform = `translateX(${dx}px) rotate(${dx / w * 10}deg)`;
-    if(tagR) tagR.style.opacity = k > 0 ? k : 0;
-    if(tagL) tagL.style.opacity = k < 0 ? -k : 0;
+    el.style.transform = `translate3d(${dx}px,${Math.max(-30, Math.min(30, dy * 0.15))}px,0) rotate(${dx / w * 12}deg)`;
+    if(tagR) tagR.style.opacity = k > 0 ? Math.min(1, k * 1.2) : 0;
+    if(tagL) tagL.style.opacity = k < 0 ? Math.min(1, -k * 1.2) : 0;
     el.classList.toggle('swipe-ok', k >= 1);
     el.classList.toggle('swipe-ng', k <= -1);
     const now = k >= 1 ? 1 : k <= -1 ? -1 : 0;
     if(now && now !== armed && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)){ try{ navigator.vibrate(8); }catch(e){} }
     armed = now;
   };
-  const reset = (animate) => {
-    el.style.transition = animate ? 'transform .25s cubic-bezier(.2,.8,.3,1)' : 'none';
+  const reset = () => {
+    el.style.transition = 'transform .28s cubic-bezier(.2,.9,.3,1.15)';
     el.style.transform = '';
     if(tagL) tagL.style.opacity = 0; if(tagR) tagR.style.opacity = 0;
     el.classList.remove('swipe-ok', 'swipe-ng', 'dragging');
     armed = 0;
   };
-  el.addEventListener('pointerdown', e => {
-    if(busy || id !== null) return;
-    if(e.pointerType === 'mouse' && e.button !== 0) return;
-    if(opts.enabled && !opts.enabled()) return;
-    if(e.target.closest('button, a, input, textarea, select')) return;
-    id = e.pointerId; sx = lastX = e.clientX; sy = e.clientY; t0 = lastT = performance.now();
+  const canStart = target => !busy && (!opts.enabled || opts.enabled()) && !target.closest('button, a, input, textarea, select');
+  const begin = (x, y) => {
+    active = true; sx = lastX = x; sy = y; lastT = performance.now();
     dx = dy = 0; v = 0; axis = null;
     el.style.transition = 'none';
-  });
-  el.addEventListener('pointermove', e => {
-    if(e.pointerId !== id) return;
-    dx = e.clientX - sx; dy = e.clientY - sy;
+  };
+  // 動いた。横と決まったら true（呼び出し側で preventDefault する）
+  const move = (x, y) => {
+    if(!active) return false;
+    dx = x - sx; dy = y - sy;
     if(!axis){
-      if(Math.abs(dx) < LOCK && Math.abs(dy) < LOCK) return;
-      axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
-      if(axis === 'y'){ id = null; return; }        // 縦スクロールに譲る
-      try{ el.setPointerCapture(id); }catch(err){}
+      if(Math.abs(dx) < LOCK && Math.abs(dy) < LOCK) return Math.abs(dx) > Math.abs(dy); // 決まる前も横寄りならブラウザに渡さない
+      axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+      if(axis === 'y'){ active = false; return false; }      // 縦はスクロールに譲る
       el.classList.add('dragging');
     }
-    e.preventDefault();
     const now = performance.now();
-    if(now - lastT > 0){ v = v * 0.4 + ((e.clientX - lastX) / (now - lastT)) * 0.6; }
-    lastX = e.clientX; lastT = now;
+    if(now - lastT > 0) v = v * 0.3 + ((x - lastX) / (now - lastT)) * 0.7;
+    lastX = x; lastT = now;
     paint();
-  });
-  const end = e => {
-    if(e.pointerId !== id) return;
-    id = null;
-    if(axis !== 'x'){ return; }
-    suppress = true; setTimeout(() => { suppress = false; }, 350);
+    return true;
+  };
+  const finish = (cancelled) => {
+    if(!active) return;
+    active = false;
+    if(axis !== 'x') return;
+    suppress = true; setTimeout(() => { suppress = false; }, 400);
     const w = el.offsetWidth || 300;
-    const recent = performance.now() - lastT < 80 ? v : 0;
+    const recent = performance.now() - lastT < 100 ? v : 0;   // 止めてから離したら勢いは無し
     let dir = 0;
-    if(e.type !== 'pointercancel'){
+    if(!cancelled){
       if(Math.abs(dx) >= w * RATIO) dir = Math.sign(dx);
       else if(Math.abs(dx) >= FLICK_PX && Math.abs(recent) >= FLICK_V && Math.sign(recent) === Math.sign(dx)) dir = Math.sign(dx);
     }
-    if(!dir){ reset(true); return; }
+    if(!dir){ reset(); return; }
     busy = true;
     el.classList.remove('dragging');
-    el.style.transition = 'transform .2s ease-out, opacity .2s ease-out';
-    el.style.transform = `translateX(${dir * (window.innerWidth + w)}px) rotate(${dir * 18}deg)`;
+    el.style.transition = 'transform .22s ease-out, opacity .22s ease-out';
+    el.style.transform = `translate3d(${dir * (window.innerWidth + w)}px,${dy * 0.3}px,0) rotate(${dir * 20}deg)`;
     el.style.opacity = '0';
-    setTimeout(() => { busy = false; opts.onSwipe(dir); }, 190);
+    setTimeout(() => { busy = false; opts.onSwipe(dir); }, 200);
   };
-  el.addEventListener('pointerup', end);
-  el.addEventListener('pointercancel', end);
-  el.addEventListener('lostpointercapture', e => { if(id !== null && e.pointerId === id) end(e); });
+
+  // 指（iPhone・Android）
+  el.addEventListener('touchstart', e => {
+    if(e.touches.length !== 1){ if(active){ finish(true); } return; }
+    if(!canStart(e.target)) return;
+    begin(e.touches[0].clientX, e.touches[0].clientY);
+  }, {passive:true});
+  el.addEventListener('touchmove', e => {
+    if(!active || e.touches.length !== 1) return;
+    if(move(e.touches[0].clientX, e.touches[0].clientY) && e.cancelable) e.preventDefault();
+  }, {passive:false});
+  el.addEventListener('touchend', e => { if(e.touches.length === 0) finish(false); });
+  el.addEventListener('touchcancel', () => finish(true));
+
+  // マウス（PC）。指のときは Touch Events に任せる
+  el.addEventListener('pointerdown', e => {
+    if(e.pointerType !== 'mouse' || e.button !== 0 || !canStart(e.target)) return;
+    mouseId = e.pointerId; begin(e.clientX, e.clientY);
+  });
+  el.addEventListener('pointermove', e => {
+    if(e.pointerType !== 'mouse' || e.pointerId !== mouseId) return;
+    if(move(e.clientX, e.clientY)){ try{ el.setPointerCapture(mouseId); }catch(err){} e.preventDefault(); }
+  });
+  el.addEventListener('pointerup', e => { if(e.pointerId === mouseId){ mouseId = null; finish(false); } });
+  el.addEventListener('pointercancel', e => { if(e.pointerId === mouseId){ mouseId = null; finish(true); } });
   // ドラッグ直後の click（めくる）を打ち消す
   el.addEventListener('click', e => { if(suppress){ e.stopPropagation(); e.preventDefault(); suppress = false; } }, true);
 }
@@ -813,7 +835,7 @@ function renderFcStudy(el){
         <span class="fcs-cnt ok" title="この周でわかる">${fcRound.ok}</span>
       </div>
       <div class="fc-meta">
-        <span class="fc-cat-label">${escHtml(card.cat)}${card.builtin?'':' ・独自カード'}</span>
+        <span class="fc-cat-label">${(currentKey===CAT_ALL||currentKey===CAT_WEAK||String(currentKey).startsWith('m:'))?escHtml(card.cat):''}${card.builtin?'':' ・独自カード'}</span>
         <span class="fc-stats">
           <span style="color:var(--ok)">✓ ${s.ok}</span>
           <span style="color:var(--ng)">✗ ${s.ng}</span>
@@ -1084,6 +1106,7 @@ function setSyncState(st){
   if(!d)return;
   d.className='sync-dot'+(st==='syncing'?' syncing':st==='error'?' error':'');
   t.textContent=st==='syncing'?'同期中...':st==='error'?'エラー':'同期済み';
+  if(t.parentNode && t.parentNode.classList) t.parentNode.classList.toggle('is-error', st==='error');   // スマホでは同期済みの文字を省き、エラーだけ文字で出す
 }
 let _tt;
 function toast(msg, type='success'){
@@ -1257,7 +1280,8 @@ function afterLoad(silent){
   const pruned   = pruneMultiProgress();   // 複数選択キーのLRU剪定（CLAUDE.md 14-3節）
   if(migrated || cleaned || pruned) save();
   applyFeatureToggles();
-  document.getElementById('btn-home').style.display = 'block';
+  // 2026-12-16：右上のホーム・単語帳ボタンは廃止（資格名を押すと資格一覧へ）
+  const bh = document.getElementById('btn-home'); if(bh) bh.style.display = 'block';
   document.getElementById('sync-indicator').style.display = 'flex';
   if(!silent){
     showScreen('notebook-screen');
@@ -1280,6 +1304,16 @@ function goHome(){
 }
 
 // ─── TABS ─────────────────────────────────────────────────
+// 横スクロールのタブで、続きがある側に .more-l / .more-r を付ける（app.css で端をぼかす）
+function syncTabFade(){
+  document.querySelectorAll('.tab-bar').forEach(bar => {
+    const max = bar.scrollWidth - bar.clientWidth;
+    bar.classList.toggle('more-l', max > 2 && bar.scrollLeft > 2);
+    bar.classList.toggle('more-r', max > 2 && bar.scrollLeft < max - 2);
+    if(!bar._fade){ bar._fade = true; bar.addEventListener('scroll', syncTabFade, {passive:true}); }
+  });
+}
+if(typeof window.addEventListener === 'function') window.addEventListener('resize', () => syncTabFade());
 // タブIDと機能トグルの対応。index.html は全資格共通のテンプレートで、
 // 無効な機能のタブはここで間引く。
 const TAB_FEATURE = {
@@ -1315,6 +1349,9 @@ function switchTab(t){
   document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
   btn.classList.add('active');
   pane.classList.add('active');
+  // スマホ：タブは1段の横スクロール。開いたタブを中央へ寄せ、端のぼかしを更新
+  try{ const bar = btn.parentNode; if(bar && bar.scrollWidth > bar.clientWidth) bar.scrollTo({left: btn.offsetLeft - (bar.clientWidth - btn.offsetWidth)/2, behavior:'smooth'}); }catch(e){}
+  setTimeout(syncTabFade, 350);
   if(t==='quiz'     && !state.quiz.session)     renderQuizHome();
   if(t==='fc')                                  renderFc();
   if(t==='weak')                                renderWeak();

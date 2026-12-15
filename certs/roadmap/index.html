@@ -2,7 +2,15 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../_engine/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Study Deck">
+<meta name="theme-color" content="#1C1F28">
+<script src="../_engine/mobile.js?v=1"></script>
 <title>資格ロードマップ</title>
 <!-- ============================================================
      資格ロードマップ管理アプリ。
@@ -28,6 +36,7 @@ header{background:var(--bg2);border-bottom:1px solid var(--line);padding:0 20px;
   justify-content:center;color:#fff;box-shadow:0 2px 8px rgba(56,189,248,.3);}
 .logo-icon .ico{width:58%;height:58%;}
 .logo-word{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+a.logo{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent;}
 .btn-icon{background:var(--card2);border:1px solid var(--line);border-radius:8px;color:var(--text);
   cursor:pointer;padding:8px 11px;transition:all .15s;text-decoration:none;display:inline-flex;
   align-items:center;font-size:13px;}
@@ -95,8 +104,7 @@ details[open] summary{margin-bottom:8px;}
 </head>
 <body>
 <header>
-  <div class="logo"><div class="logo-icon"><svg class="ico"><use href="#i-map"></use></svg></div><span class="logo-word">資格ロードマップ</span></div>
-  <a class="btn-icon" href="../index.html" aria-label="資格一覧へ"><svg class="ico"><use href="#i-home"></use></svg></a>
+  <a class="logo" href="../index.html" aria-label="資格一覧へ戻る"><div class="logo-icon"><svg class="ico"><use href="#i-map"></use></svg></div><span class="logo-word">資格ロードマップ</span></a>
 </header>
 
 <div class="wrap">

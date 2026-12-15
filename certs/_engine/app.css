@@ -398,10 +398,17 @@ textarea{resize:vertical;min-height:88px;}
 /* 出題形式が増えてタブが10個になり、スマホ幅では横スクロールしないと右側の
    タブ（順序問題・マッチング問題など）に到達できなくなっていた。しかも
    スクロールできるという手がかりが画面に出ないため、機能に気づけなかった。
-   折り返して全タブを常に見せる。詰めて表示するので概ね2〜3段に収まる。 */
+   折り返して全タブを常に見せる。詰めて表示するので概ね2〜3段に収まる。
+   2026-12-16 変更：折り返すと3段（約130px）になり画面がごちゃつくと指摘。1段の横スクロールに戻し、
+   続きがある側の端をぼかして「まだある」と分かるようにする（.more-l/.more-r は engine.js の syncTabFade）。
+   開いているタブは中央へ自動でスクロールする。 */
 @media(max-width:680px){
-  .tab-bar{flex-wrap:wrap;overflow-x:visible;padding:0 10px 3px;gap:0;}
-  .tab-btn{font-size:12.5px;padding:9px 10px;border-bottom-width:2px;flex:0 0 auto;}
+  .tab-bar{flex-wrap:nowrap;overflow-x:auto;padding:0 6px;gap:0;scrollbar-width:none;overscroll-behavior-x:contain;}
+  .tab-bar::-webkit-scrollbar{display:none;}
+  .tab-bar.more-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);}
+  .tab-bar.more-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px);mask-image:linear-gradient(90deg,transparent,#000 36px);}
+  .tab-bar.more-l.more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent);}
+  .tab-btn{font-size:13px;padding:12px 11px;border-bottom-width:2px;flex:0 0 auto;}
 }
 
 /* --- 単語帳：カテゴリ選択のスマホ向け折りたたみ（14-3節） --- */
@@ -730,7 +737,7 @@ textarea{resize:vertical;min-height:88px;}
 .app:has(.tab-content.active .drill-q) .tab-bar{display:none;}
 
 /* ── 左右スワイプ ── 札は払う向きの後ろ側に出す（右へ払うと左上に「わかる」）。前側だと画面外に出て見えない */
-.fc-swipe{position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;will-change:transform;}
+.fc-swipe{position:relative;touch-action:pan-y;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;will-change:transform;}
 .fc-swipe.dragging{cursor:grabbing;}
 .swipe-tag{position:absolute;top:14px;z-index:5;pointer-events:none;opacity:0;font-family:var(--body);font-weight:900;font-size:15px;
   padding:5px 12px;border-radius:8px;border:2.5px solid;background:var(--bg2);transition:opacity .08s;}
@@ -740,7 +747,8 @@ textarea{resize:vertical;min-height:88px;}
 .fc-swipe.swipe-ng .study-card,.study-fc.swipe-ng{box-shadow:0 0 0 3px var(--ng);}
 .fc-swipe .study-card,.study-fc{transition:transform .5s cubic-bezier(.4,.2,.2,1),box-shadow .12s;}
 .study-card-wrap.fc-swipe{animation:cardIn .18s ease-out;}
-@keyframes cardIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+/* transform を動かすと、出てすぐ触ったときに指の追従と取り合うので opacity だけ */
+@keyframes cardIn{from{opacity:0}to{opacity:1}}
 .hint-touch{display:none;}
 @media(hover:none) and (pointer:coarse){ .hint-touch{display:inline;} .hint-key{display:none;} }
 
@@ -780,3 +788,20 @@ textarea{resize:vertical;min-height:88px;}
 /* 表面は position:absolute＋height:100% で、上の余白ぶん下にはみ出していた（案内文がカードの外に出る）。上下を余白に合わせる */
 .study-front{height:auto;top:26px;bottom:26px;}
 @media(max-width:680px){ .study-front{top:20px;bottom:20px;} }
+
+/* 単語帳のカードは画面に収まっているので、カードの上ではブラウザに一切渡さない（拡大・スクロールも） */
+.study-card-wrap.fc-swipe{touch-action:none;}
+
+/* ── ヘッダー（2026-12-16）：右上のホーム・単語帳ボタンを廃止。資格名を押すと資格一覧へ ── */
+a.logo{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent;border-radius:8px;}
+a.logo:active{opacity:.7;}
+@media(max-width:680px){
+  header{padding:0 14px;}
+  .logo-word > span:not([data-cert-name]){display:none;}   /* 「Study Deck」は省いて資格名を見切れさせない */
+  .sync-indicator:not(.is-error) #sync-text{display:none;}  /* 同期済みは点だけ。エラーは文字も出す */
+  input[type="text"],input[type="number"],input[type="search"],textarea,select{font-size:16px;} /* iPhone は 16px 未満の入力欄で勝手に拡大する */
+}
+
+/* ── ホーム画面から開いたとき（ブラウザの枠なし）：上下の安全領域 ── */
+html.standalone header{padding-top:env(safe-area-inset-top);height:calc(58px + env(safe-area-inset-top));}  /* 状態バーを重ねる設定にしたときのため。今は black なので 0 */
+html{-webkit-text-size-adjust:100%;touch-action:manipulation;}   /* ダブルタップでの拡大を止める */

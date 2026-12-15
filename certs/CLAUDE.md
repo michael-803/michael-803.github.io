@@ -32,6 +32,8 @@ michael-803.github.io/
       boot.js           ブートと保存項目の定義（PERSIST_DEFAULTS が唯一の定義箇所）
       safe-store.js     Firestore 保存（3層防御）
       custom-store.js cat-editor.js  ユーザー作成資格
+      mobile.js         全ページの <head> で読む。iPhone の拡大止め・ホーム画面アプリ判定（2026-12-16）
+      icons/            ホーム画面アイコン（manifest.webmanifest は certs/ 直下）
       cert-status.js    資格ごとの進捗（未着手・学習中・合格済み・保留）。Firestore app/cert-status。ロードマップで編集しトップのバッジに出す
     _tools/           検証スクリプトと作問ルール
     itpass/ fe/ ap/   国家資格
@@ -93,8 +95,9 @@ node _tools/verify-drill.js           # 計算タブ（全テーマ×全レベ�
 
 単語帳タブは `fcView` で3画面を切り替える：`pick`（範囲と出し方を選ぶ。カードは出さない）→ `study`（カードとわかる／わからないだけ。✕で戻る、編集・削除は ⋮）→ `done`（1周のまとめ）。
 進捗（`fcProgress`・キー設計・シャッフルのトグル）は以前のまま。
-学習画面のカードは左右スワイプで判定（`attachSwipe`。右＝わかる・左＝わからない、めくらずに判定してよい）。判定はボタン・スワイプ・キーとも `fcAnswer` を通し、`fcUndo`（Z）で1枚戻せる（`fcStats`・SRS・学習ログまで戻す）。今日の学習の単語カードも同じスワイプ。
-スマホでは、単語帳の学習中・各問題の途中はタブの列を CSS の `:has()` で隠し、「次へ」を画面下に固定する（app.css 末尾）。
+学習画面のカードは左右スワイプで判定（`attachSwipe`。指は Touch Events で受ける。iPhone は Pointer Events だと横ドラッグ中に pointercancel が来て戻ってしまう。右＝わかる・左＝わからない、めくらずに判定してよい）。判定はボタン・スワイプ・キーとも `fcAnswer` を通し、`fcUndo`（Z）で1枚戻せる（`fcStats`・SRS・学習ログまで戻す）。今日の学習の単語カードも同じスワイプ。
+スマホではタブは1段の横スクロール（端のぼかしは `syncTabFade`）。単語帳の学習中・各問題の途中はタブの列を CSS の `:has()` で隠し、「次へ」を画面下に固定する（app.css 末尾）。
+ヘッダー右上のボタンは廃止し、資格名（`a.logo`）を押すと資格一覧へ戻る（2026-12-16）。新しいページを作るときも `mobile.js` と manifest の head 一式を写す。
 トップのバッジは `certs/index.html` の CERTS の `rid` で roadmap/data.js の id と結ぶ。
 
 ## 地雷（必ず守る）

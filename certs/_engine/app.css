@@ -721,3 +721,62 @@ textarea{resize:vertical;min-height:88px;}
 .fcp-done-nums b{font-family:var(--disp);font-size:40px;line-height:1.1;font-variant-numeric:tabular-nums;}
 .fcp-done-nums span{font-size:12px;color:var(--dim);}
 .fcp-done .fcp-start{max-width:360px;margin:20px auto 0;}
+
+/* ── 集中モード：単語帳の学習中・各問題の途中はタブの列を隠す（2026-12-15） ──
+   出口は各画面の ✕／← 終了。:has() は iOS 15.4・Chrome 105 以降（それ以前はタブが出たままになるだけ） */
+.app:has(.tab-content.active .fc-study) .tab-bar,
+.app:has(.tab-content.active .fcp-done) .tab-bar,
+.app:has(.tab-content.active .quiz-session) .tab-bar,
+.app:has(.tab-content.active .drill-q) .tab-bar{display:none;}
+
+/* ── 左右スワイプ ── 札は払う向きの後ろ側に出す（右へ払うと左上に「わかる」）。前側だと画面外に出て見えない */
+.fc-swipe{position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;will-change:transform;}
+.fc-swipe.dragging{cursor:grabbing;}
+.swipe-tag{position:absolute;top:14px;z-index:5;pointer-events:none;opacity:0;font-family:var(--body);font-weight:900;font-size:15px;
+  padding:5px 12px;border-radius:8px;border:2.5px solid;background:var(--bg2);transition:opacity .08s;}
+.swipe-tag.left{right:14px;color:var(--ng);border-color:var(--ng);transform:translateZ(60px) rotate(-8deg);}
+.swipe-tag.right{left:14px;color:var(--ok);border-color:var(--ok);transform:translateZ(60px) rotate(8deg);}
+.fc-swipe.swipe-ok .study-card,.study-fc.swipe-ok{box-shadow:0 0 0 3px var(--ok);}
+.fc-swipe.swipe-ng .study-card,.study-fc.swipe-ng{box-shadow:0 0 0 3px var(--ng);}
+.fc-swipe .study-card,.study-fc{transition:transform .5s cubic-bezier(.4,.2,.2,1),box-shadow .12s;}
+.study-card-wrap.fc-swipe{animation:cardIn .18s ease-out;}
+@keyframes cardIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.hint-touch{display:none;}
+@media(hover:none) and (pointer:coarse){ .hint-touch{display:inline;} .hint-key{display:none;} }
+
+/* 1周の中の わからない／わかる の数（Quizlet の左右カウンタ） */
+.fcs-counts{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.fcs-cnt{min-width:38px;text-align:center;font-family:var(--disp);font-weight:700;font-size:14px;border-radius:14px;padding:2px 10px;border:1.5px solid;}
+.fcs-cnt.ng{color:var(--ng);border-color:rgba(255,107,107,.5);}
+.fcs-cnt.ok{color:var(--ok);border-color:rgba(45,212,191,.5);}
+.fcs-undo{font-size:18px;}
+.fcs-undo:disabled{opacity:.3;cursor:not-allowed;}
+
+@media(max-width:680px){
+  /* カードは画面の高さに合わせる（ボタンまでスクロールせずに届く） */
+  .fc-study .study-card{height:clamp(260px, calc(100dvh - 330px), 560px);}
+  .fc-study .fc-meta{margin-bottom:6px;}
+  .fc-study .study-card-wrap{margin-bottom:12px;}
+  /* 親指で押す位置：判定ボタンを大きく横いっぱいに。前後の矢印はスワイプがあるので隠す */
+  .fcs-controls{display:grid;grid-template-columns:48px 1fr 1fr;gap:8px;flex-wrap:nowrap;}
+  .fcs-controls .fcs-arrow{display:none;}
+  .fcs-controls .btn-study{justify-content:center;padding:15px 8px;font-size:15px;}
+  .fcs-controls .fcs-undo{padding:0;height:100%;}
+
+  /* 問題の途中：「次の問題」を画面下に固定（解説を読みながら親指で押せる） */
+  .quiz-session{padding-bottom:84px;}
+  .quiz-nav{position:fixed;left:0;right:0;bottom:0;z-index:50;margin:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    background:var(--bg2);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.35);}
+  .quiz-nav{gap:8px;}
+  .quiz-nav .btn{flex:1;width:auto!important;padding:14px 16px;font-size:15px;}
+  .quiz-nav .btn-secondary{flex:0 0 auto;}
+  .drill-q{padding-bottom:84px;}
+  .drill-next{position:fixed;left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:50;width:auto!important;
+    padding:14px 20px;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.45);}
+  /* 選択肢は押しやすく */
+  .quiz-choice{padding:14px 14px;font-size:14px;}
+  .study-fc{touch-action:pan-y;}
+}
+/* 表面は position:absolute＋height:100% で、上の余白ぶん下にはみ出していた（案内文がカードの外に出る）。上下を余白に合わせる */
+.study-front{height:auto;top:26px;bottom:26px;}
+@media(max-width:680px){ .study-front{top:20px;bottom:20px;} }

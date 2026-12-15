@@ -500,7 +500,9 @@ function renderStudySession(){
   if(it.kind === 'fc'){
     const c = it.card;
     el.innerHTML = `<div class="quiz-session">${head}
-      <div class="quiz-card study-fc">
+      <div class="quiz-card study-fc fc-swipe" id="study-fc-swipe" onclick="if(!event.target.closest('button') && studySess && !studySess.revealed) studyReveal()">
+        <div class="swipe-tag left">わからない</div>
+        <div class="swipe-tag right">わかる</div>
         ${tag}
         <div class="study-fc-term">${escHtml(c.term)}</div>
         ${s.revealed
@@ -509,11 +511,16 @@ function renderStudySession(){
                <button class="btn-study btn-again" onclick="studyFcGrade(false)">わからない ✗</button>
                <button class="btn-study btn-know" onclick="studyFcGrade(true)">わかる ✓</button>
              </div>`
-          : `<div class="study-fc-hint">意味を頭の中で思い出してから開いてください</div>
+          : `<div class="study-fc-hint">意味を頭の中で思い出してから開いてください<span class="hint-touch"><br>タップで答え ・ 右へ払うと わかる ／ 左へ払うと わからない</span></div>
              <div style="text-align:center;margin-top:14px;"><button class="btn btn-primary" style="width:auto" onclick="studyReveal()">答えを見る</button></div>`}
       </div>
       <div class="kbd-hint"><kbd>Space</kbd> 答えを見る ・ <kbd>1</kbd> わからない ・ <kbd>2</kbd> わかる</div>
     </div>`;
+    // スマホ：左右に払って判定（答えを開かずに払ってもよい）
+    if(typeof attachSwipe === 'function') attachSwipe(document.getElementById('study-fc-swipe'), {
+      enabled: () => !!studySess && studyCurrent() && studyCurrent().kind === 'fc',
+      onSwipe: dir => { if(!studySess) return; studySess.revealed = true; studyFcGrade(dir > 0); },
+    });
     return;
   }
 

@@ -339,8 +339,9 @@ function fcFlip(e){
 function syncKnowButtons(){
   const ok = document.getElementById('btn-know-ok');
   const ng = document.getElementById('btn-know-ng');
-  if(ok) ok.disabled = !flipped;
-  if(ng) ng.disabled = !flipped;
+  // 2026-12-15：めくらずに判定してもよい（スワイプと同じ）。ボタンは常に押せる
+  if(ok) ok.disabled = false;
+  if(ng) ng.disabled = false;
 }
 
 // ─── 苦手克服時：1枚だけその場で取り除く（仕様書準拠） ───
@@ -422,6 +423,137 @@ function toggleReverse(){
   toast(reverseMode ? '意味 → 用語 モード' : '用語 → 意味 モード');
 }
 
+// ─── 左右スワイプ（2026-12-15・スマホ用） ─────────────────────
+// カードを指で左右に払うと判定する（右＝わかる、左＝わからない）。Quizlet と同じ向き。
+//   ・動き始め 10px で「横か縦か」を決める。縦なら何もしない（ページや長い説明のスクロールに譲る）
+//   ・確定：カード幅の 28% 以上動かす、または 40px 以上をすばやく払う（0.5px/ms 以上）
+//   ・確定しなければ元の位置へ戻る。ドラッグの後の click（＝めくる）は打ち消す
+//   ・マウスでも同じように動く（PC で試せる）
+// el … 動かす要素（めくる 3D 回転とは別の、外側の箱）。opts.onSwipe(+1|-1)・opts.enabled()
+function attachSwipe(el, opts){
+  if(!el || el._swipe) return;
+  el._swipe = true;
+  const LOCK = 10, RATIO = 0.28, FLICK_PX = 40, FLICK_V = 0.5;
+  let id = null, sx = 0, sy = 0, dx = 0, dy = 0, t0 = 0, axis = null, lastX = 0, lastT = 0, v = 0, armed = 0, busy = false, suppress = false;
+  const tagL = el.querySelector('.swipe-tag.left'), tagR = el.querySelector('.swipe-tag.right');
+  const paint = () => {
+    const w = el.offsetWidth || 300, k = Math.max(-1, Math.min(1, dx / (w * RATIO)));
+    el.style.transform = `translateX(${dx}px) rotate(${dx / w * 10}deg)`;
+    if(tagR) tagR.style.opacity = k > 0 ? k : 0;
+    if(tagL) tagL.style.opacity = k < 0 ? -k : 0;
+    el.classList.toggle('swipe-ok', k >= 1);
+    el.classList.toggle('swipe-ng', k <= -1);
+    const now = k >= 1 ? 1 : k <= -1 ? -1 : 0;
+    if(now && now !== armed && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)){ try{ navigator.vibrate(8); }catch(e){} }
+    armed = now;
+  };
+  const reset = (animate) => {
+    el.style.transition = animate ? 'transform .25s cubic-bezier(.2,.8,.3,1)' : 'none';
+    el.style.transform = '';
+    if(tagL) tagL.style.opacity = 0; if(tagR) tagR.style.opacity = 0;
+    el.classList.remove('swipe-ok', 'swipe-ng', 'dragging');
+    armed = 0;
+  };
+  el.addEventListener('pointerdown', e => {
+    if(busy || id !== null) return;
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+    if(opts.enabled && !opts.enabled()) return;
+    if(e.target.closest('button, a, input, textarea, select')) return;
+    id = e.pointerId; sx = lastX = e.clientX; sy = e.clientY; t0 = lastT = performance.now();
+    dx = dy = 0; v = 0; axis = null;
+    el.style.transition = 'none';
+  });
+  el.addEventListener('pointermove', e => {
+    if(e.pointerId !== id) return;
+    dx = e.clientX - sx; dy = e.clientY - sy;
+    if(!axis){
+      if(Math.abs(dx) < LOCK && Math.abs(dy) < LOCK) return;
+      axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      if(axis === 'y'){ id = null; return; }        // 縦スクロールに譲る
+      try{ el.setPointerCapture(id); }catch(err){}
+      el.classList.add('dragging');
+    }
+    e.preventDefault();
+    const now = performance.now();
+    if(now - lastT > 0){ v = v * 0.4 + ((e.clientX - lastX) / (now - lastT)) * 0.6; }
+    lastX = e.clientX; lastT = now;
+    paint();
+  });
+  const end = e => {
+    if(e.pointerId !== id) return;
+    id = null;
+    if(axis !== 'x'){ return; }
+    suppress = true; setTimeout(() => { suppress = false; }, 350);
+    const w = el.offsetWidth || 300;
+    const recent = performance.now() - lastT < 80 ? v : 0;
+    let dir = 0;
+    if(e.type !== 'pointercancel'){
+      if(Math.abs(dx) >= w * RATIO) dir = Math.sign(dx);
+      else if(Math.abs(dx) >= FLICK_PX && Math.abs(recent) >= FLICK_V && Math.sign(recent) === Math.sign(dx)) dir = Math.sign(dx);
+    }
+    if(!dir){ reset(true); return; }
+    busy = true;
+    el.classList.remove('dragging');
+    el.style.transition = 'transform .2s ease-out, opacity .2s ease-out';
+    el.style.transform = `translateX(${dir * (window.innerWidth + w)}px) rotate(${dir * 18}deg)`;
+    el.style.opacity = '0';
+    setTimeout(() => { busy = false; opts.onSwipe(dir); }, 190);
+  };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+  el.addEventListener('lostpointercapture', e => { if(id !== null && e.pointerId === id) end(e); });
+  // ドラッグ直後の click（めくる）を打ち消す
+  el.addEventListener('click', e => { if(suppress){ e.stopPropagation(); e.preventDefault(); suppress = false; } }, true);
+}
+
+// ─── わかる／わからない（ボタン・スワイプ・キー共通）と「1つ戻す」 ─────
+// 戻すために、記録する前の状態を丸ごと控えておく（今日の学習の間隔反復・学習ログも含む）。
+let fcHistory = [];
+function fcSnapshot(){
+  const card = deck[order[pos]];
+  if(!card) return null;
+  const dayKey = (typeof studyDayStr === 'function' && typeof studyDay === 'function') ? studyDayStr(studyDay()) : null;
+  const copy = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
+  return {
+    key: currentKey, cardId: card.id,
+    stat: copy(state.fcStats[card.id]),
+    srs: copy((state.srs || {})['fc:' + card.id]),
+    dayKey, log: dayKey ? copy((state.studyLog || {})[dayKey]) : undefined,
+    prog: copy(getProgress(currentKey)),
+    deckIds: deck.map(c => c.id), order: order.slice(), pos, round: Object.assign({}, fcRound),
+  };
+}
+function fcAnswer(didKnow){
+  if(fcView !== 'study' || deck.length === 0) return;
+  const snap = fcSnapshot();
+  flipped = true;              // スワイプはめくらずに判定してよい
+  markKnow(didKnow);           // 今日の学習の間隔反復もここで相乗りして記録される
+  if(snap){ fcHistory.push(snap); if(fcHistory.length > 30) fcHistory.shift(); }
+  syncUndoButton();
+}
+function fcUndo(){
+  const h = fcHistory.pop();
+  if(!h){ return; }
+  const restore = (obj, k, v) => { if(v === undefined) delete obj[k]; else obj[k] = v; };
+  restore(state.fcStats, h.cardId, h.stat);
+  if(state.srs) restore(state.srs, 'fc:' + h.cardId, h.srs);
+  if(h.dayKey && state.studyLog) restore(state.studyLog, h.dayKey, h.log);
+  state.fcProgress[h.key] = h.prog;
+  currentKey = h.key;
+  const byId = {}; buildCards().forEach(c => { byId[c.id] = c; });
+  deck = h.deckIds.map(id => byId[id]).filter(Boolean);
+  order = h.order; pos = h.pos; fcRound = h.round;
+  reverseMode = !!h.prog.reverse;
+  flipped = false; fcView = 'study';
+  persistProgress();
+  renderFc();
+  toast(ico('repeat') + ' 1枚戻しました');
+}
+function syncUndoButton(){
+  const b = document.getElementById('fc-undo');
+  if(b) b.disabled = !fcHistory.length;
+}
+
 // ─── 単語帳：範囲を選ぶ画面 → 単語帳だけの画面（2026-12-15・Quizlet 型） ─────
 // 以前は1画面にカテゴリのチップ・苦手・メニュー・カードを全部並べていて、
 // スマホではカードまでが遠く、ごちゃごちゃしていた。
@@ -471,6 +603,7 @@ function fcStart(resume){
     prog.orderIds = (wantShuffle ? shuffled(d.slice()) : d).map(c => c.id);
   }
   fcRound = {ok:0, ng:0};
+  fcHistory = [];
   fcView = 'study';
   enterKey(key);   // 中で renderFc() する
   persistProgress();
@@ -589,6 +722,13 @@ function renderFc(){
   if(!el) return;
   if(fcView === 'pick'){ renderFcPicker(el); return; }
   if(fcView === 'done'){ renderFcDone(el); return; }
+  renderFcStudy(el);
+  attachSwipe(document.getElementById('fc-swipe'), {
+    enabled: () => fcView === 'study' && deck.length > 0,
+    onSwipe: dir => fcAnswer(dir > 0),
+  });
+}
+function renderFcStudy(el){
   const wc = weakCount();
   const hiddenCount = (state.hiddenCards||[]).length;
   const prog = getProgress(currentKey);
@@ -667,8 +807,12 @@ function renderFc(){
         <button class="btn btn-secondary" style="width:auto" onclick="fcBackToPicker()">範囲を選び直す</button>
       </div>
     ` : `
-      <div class="fc-meta">
+      <div class="fcs-counts">
+        <span class="fcs-cnt ng" title="この周でわからない">${fcRound.ng}</span>
         <span class="fc-counter">${pos+1} / ${total}</span>
+        <span class="fcs-cnt ok" title="この周でわかる">${fcRound.ok}</span>
+      </div>
+      <div class="fc-meta">
         <span class="fc-cat-label">${escHtml(card.cat)}${card.builtin?'':' ・独自カード'}</span>
         <span class="fc-stats">
           <span style="color:var(--ok)">✓ ${s.ok}</span>
@@ -677,29 +821,32 @@ function renderFc(){
         </span>
       </div>
 
-      <div class="study-card-wrap">
+      <div class="study-card-wrap fc-swipe" id="fc-swipe">
         <div class="study-card${flipped?' flipped':''}" id="fc-card" onclick="fcFlip(event)" tabindex="0" role="button" aria-label="カードをめくる">
           <div class="study-face study-front">
             <div class="study-label">${reverseMode?'意味':'用語'}</div>
             <div class="study-term" style="${frontIsLong?'font-size:clamp(16px,4.4vw,21px);font-weight:400;font-family:var(--body);line-height:1.6;':''}">${escHtml(front)}</div>
-            <div class="study-tap-hint">タップ / Space でめくる</div>
+            <div class="study-tap-hint"><span class="hint-touch">タップでめくる ・ 左右に払って判定</span><span class="hint-key">クリック / Space でめくる ・ 左右にドラッグでも判定</span></div>
           </div>
           <div class="study-face study-back">
             <div class="study-label">${reverseMode?'用語':'意味'}</div>
             <div class="study-definition" style="${frontIsLong?'font-size:clamp(24px,7vw,36px);font-weight:700;font-family:var(--disp);line-height:1.25;':''}">${escHtml(back)}</div>
           </div>
         </div>
+        <div class="swipe-tag left">わからない</div>
+        <div class="swipe-tag right">わかる</div>
       </div>
 
-      <div class="fc-controls">
-        <button class="btn-prev" onclick="fcPrev()" aria-label="前のカード">←</button>
-        <button class="btn-study btn-again" id="btn-know-ng" onclick="markKnow(false)" ${flipped?'':'disabled'}>わからない ✗</button>
-        <button class="btn-study btn-know" id="btn-know-ok" onclick="markKnow(true)" ${flipped?'':'disabled'}>わかる ✓</button>
-        <button class="btn-prev" onclick="fcNext()" aria-label="次のカード">→</button>
+      <div class="fc-controls fcs-controls">
+        <button class="btn-prev fcs-undo" id="fc-undo" onclick="fcUndo()" aria-label="1つ戻す" title="1つ戻す（Z）" ${fcHistory.length?'':'disabled'}>↶</button>
+        <button class="btn-prev fcs-arrow" onclick="fcPrev()" aria-label="前のカード">←</button>
+        <button class="btn-study btn-again" id="btn-know-ng" onclick="fcAnswer(false)">✗ わからない</button>
+        <button class="btn-study btn-know" id="btn-know-ok" onclick="fcAnswer(true)">わかる ✓</button>
+        <button class="btn-prev fcs-arrow" onclick="fcNext()" aria-label="次のカード（判定しない）">→</button>
       </div>
     `}
 
-    ${total > 0 ? `<div class="kbd-hint"><kbd>Space</kbd> めくる ・ <kbd>1</kbd> わからない ・ <kbd>2</kbd> わかる ・ <kbd>←</kbd><kbd>→</kbd> 移動 ・ <kbd>R</kbd> 反転 ・ <kbd>S</kbd> シャッフル</div>` : ''}
+    ${total > 0 ? `<div class="kbd-hint"><kbd>Space</kbd> めくる ・ <kbd>1</kbd> わからない ・ <kbd>2</kbd> わかる ・ <kbd>Z</kbd> 1つ戻す ・ <kbd>←</kbd><kbd>→</kbd> 移動 ・ <kbd>R</kbd> 反転 ・ <kbd>S</kbd> シャッフル</div>` : ''}
 
     ${fcFormsHtml(formCatDefault)}
   </div>`;
@@ -2303,8 +2450,9 @@ document.addEventListener('keydown', e=>{
     if(fcView !== 'study') return;
     if(e.key==='Escape'){ fcBackToPicker(); return; }
     if(e.code==='Space'){ e.preventDefault(); fcFlip(); }
-    else if(e.key==='1' && flipped) markKnow(false);
-    else if(e.key==='2' && flipped) markKnow(true);
+    else if(e.key==='1') fcAnswer(false);
+    else if(e.key==='2') fcAnswer(true);
+    else if(e.key.toLowerCase()==='z') fcUndo();
     else if(e.key==='ArrowLeft') fcPrev();
     else if(e.key==='ArrowRight') fcNext();
     else if(e.key.toLowerCase()==='r') toggleReverse();

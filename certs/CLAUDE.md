@@ -75,6 +75,7 @@ node _tools/verify-custom-page.js     # ユーザー作成資格のページ
 node _tools/verify-study.js           # 今日の学習・計算ドリル（計算は問題文から独立に検算）
 node _tools/verify-drill.js           # 計算タブ（全テーマ×全レベルを別の解き方で検算・採点・テンキー）
 node _tools/verify-pseudo.js fe        # 科目B：問題文のコードを実際に実行し、正解が1つだけかを確かめる（--mutate で検査自体の自己テスト）
+node _tools/verify-calc-answers.js     # FE 科目A の計算問題：問題文の数値から正解を計算し直す（計算問題を足したら SPEC に1行）
 ```
 `--live` 付きの検証は Firestore の `-dev` 名前空間だけを使い、本番が変わらないことを照合する。
 

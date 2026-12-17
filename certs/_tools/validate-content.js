@@ -342,6 +342,20 @@ function validate(rel){
     ? bad(`解説が誤答に十分触れていない: ${weakExp.length}問\n       ${weakExp.slice(0,14).join(' ')}${weakExp.length>14?' …':''}`)
     : ok('全問の解説が誤答選択肢を具体的に引用して説明している');
 
+  // ── ルール9：用語カードと用語問題（lint-terms.js） ──
+  head('ルール9 用語カード・用語問題の作り方');
+  {
+    const L = require('./lint-terms.js');
+    const cardBad = L.lintCards(SAMPLE);
+    const qBad = [].concat(L.lintQuestions(QQ,'四択'), L.lintQuestions(SCENARIO_Q,'シナリオ'), L.lintQuestions(MULTI_Q,'複数選択'), L.lintQuestions(PSEUDO_Q,'科目B'));
+    cardBad.length
+      ? bad(`用語カード ${cardBad.length}枚に問題（答えもれ・複数用語・総称など）。node _tools/lint-terms.js ${rel} -v で確認\n       例: ` + cardBad.slice(0,3).map(c=>c.id+' '+c.term+'（'+c.issues.join('／')+'）').join(' / '))
+      : ok(`用語カード ${cards.length}枚：答えもれ・複数用語・総称なし`);
+    qBad.length
+      ? bad(`用語問題 ${qBad.length}問に問題（正解もれ・複数用語の選択肢・手がかり語）。node _tools/lint-terms.js ${rel} -v で確認\n       例: ` + qBad.slice(0,3).map(q=>q.id+'（'+q.issues.join('／')+'）').join(' / '))
+      : ok('問題文に正解の手がかり語・複数用語の選択肢なし');
+  }
+
   // ── まとめ ──
   console.log('\n' + '─'.repeat(60));
   console.log(`収録： 単語帳${cards.length}枚 / ` + banks.map(([l,a])=>`${l} ${a.length}問`).join(' / ') + ` / チートシート${CHEATSHEETS.length}本`);

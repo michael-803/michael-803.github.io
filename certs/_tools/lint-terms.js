@@ -48,7 +48,8 @@ function termParts(term){
 //   「/」は英字どうしの間なら1語（TCP/IP・CSMA/CD・P/L）
 function isCompound(main){
   const m = String(main);
-  if(/ vs |vs\.|＆|&|⇔|↔|、/i.test(m)) return true;
+  if(/ vs |vs\.|＆|⇔|↔|、/i.test(m)) return true;
+  if(/[^A-Za-z]&|&[^A-Za-z]/.test(m)) return true;   // M&A・Q&A は1語
   if(/[^A-Za-z0-9]\/|\/[^A-Za-z0-9]|／/.test(m)) return true;
   const split2 = sep => { const p = m.split(sep); return p.length >= 2 && p.every(x => x.length >= 2); };
   if(split2('・') || split2('と')) return true;

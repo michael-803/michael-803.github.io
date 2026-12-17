@@ -580,7 +580,7 @@ function staticTests(){
   eq('すべて組み込みカード', vm.runInContext('buildCards().every(c=>c.builtin===true)', ctx), true);
   eq('科目A 72問', vm.runInContext('QQ.length', ctx), 72);
   eq('シナリオ 57問', vm.runInContext('SCENARIO_Q.length', ctx), 57);
-  eq('科目B 42問', vm.runInContext('PSEUDO_Q.length', ctx), 42);
+  eq('科目B 62問', vm.runInContext('PSEUDO_Q.length', ctx), 62);
 
   let renderErr = null;
   try{ vm.runInContext('enterKey(CAT_ALL); renderFc(); renderQuizHome(); renderWeak();', ctx); }catch(e){ renderErr = e; }

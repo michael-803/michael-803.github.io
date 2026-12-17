@@ -24,7 +24,7 @@
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
-const CERTS = ['itpass','fe','ap','aws/saa','aws/soa','aws/sap','aws/scs'];   // CLF は合格済みで対象外
+const CERTS = ['fe','ap','aws/saa','aws/soa','aws/sap','aws/scs'];   // CLF・ITパスポートは合格済みで対象外
 // SAP の単語帳は「表＝要件の状況、裏＝解決策」の設計パターン帳。用語カードの規則は当てはめない（問題の検査はする）
 const PATTERN_DECK = ['aws/sap'];
 

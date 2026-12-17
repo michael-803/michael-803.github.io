@@ -188,8 +188,7 @@ function renderPseudoSession(){
         ${qStem(q)}
         ${q.note ? `<div class="pseudo-note">${escHtml(q.note)}</div>` : ''}
         ${qFigure(q)}
-        <div class="pseudo-label">〔プログラム〕</div>
-        ${pseudoCode(q.code)}
+        ${q.code ? `<div class="pseudo-label">〔プログラム〕</div>${pseudoCode(q.code)}` : ''}
         <div class="pseudo-label">解答群</div>
         <div class="quiz-choices" id="pseudo-choices">
           ${displayOrder.map((origIdx,pos)=>`

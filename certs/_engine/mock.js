@@ -410,6 +410,18 @@ function choiceBlock(q, item, given){
     }).join('');
 }
 
+// 問題を移ったら、問題文の頭が見える位置へ（スマホで「次の問題」や下の解答状況から移ると、
+// 前の問題のスクロール位置のまま途中から表示されていた。2026-12-17）
+function toQuestionTop(){
+  try{
+    const c = document.querySelector('#app .card');
+    if(!c || typeof window.scrollTo !== 'function') return;
+    const bar = document.querySelector('.bar');
+    const top = c.getBoundingClientRect().top + window.scrollY - (bar ? bar.offsetHeight : 0) - 8;
+    if(window.scrollY > top + 4 || c.getBoundingClientRect().top > window.innerHeight * 0.5) window.scrollTo(0, Math.max(0, top));
+  }catch(e){}
+}
+
 function renderExam(){
   const sec = sectionOf(S.plan[S.sec]);
   const item = S.qs[S.i];
@@ -755,8 +767,8 @@ const Mock = {
     render();
   },
   clearAnswer(){ delete S.ans[S.i]; S.matchLeft = null; render(); },
-  go(d){ S.matchLeft = null; S.i = Math.min(S.qs.length-1, Math.max(0, S.i + d)); render(); },
-  jump(n){ S.matchLeft = null; S.i = n; render(); },
+  go(d){ S.matchLeft = null; S.i = Math.min(S.qs.length-1, Math.max(0, S.i + d)); render(); toQuestionTop(); },
+  jump(n){ S.matchLeft = null; S.i = n; render(); toQuestionTop(); },
   toggleFlag(){ S.flags[S.i] = !S.flags[S.i]; render(); },
   confirmFinish(){
     const un = S.qs.length - Object.keys(S.ans).length;

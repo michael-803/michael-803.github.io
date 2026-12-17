@@ -33,9 +33,9 @@ h2{font-size:16px;margin-bottom:10px;}
 .spec th{background:#EDF2F9;width:38%;}
 .btn{border:none;border-radius:8px;cursor:pointer;font-family:inherit;font-weight:700;font-size:14px;padding:11px 20px;}
 .btn-main{background:var(--navy);color:#fff;}
-.btn-main:hover{background:var(--navy2);}
+@media(hover:hover){.btn-main:hover{background:var(--navy2);}}
 .btn-sub{background:#fff;border:1px solid var(--line);color:var(--ink);}
-.btn-sub:hover{border-color:var(--navy);color:var(--navy);}
+@media(hover:hover){.btn-sub:hover{border-color:var(--navy);color:var(--navy);}}
 .btn:disabled{opacity:.5;cursor:not-allowed;}
 .qhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
 .qno{background:var(--navy);color:#fff;border-radius:6px;padding:3px 11px;font-weight:700;font-size:13px;}
@@ -46,7 +46,7 @@ h2{font-size:16px;margin-bottom:10px;}
 .opt{display:flex;gap:11px;align-items:flex-start;width:100%;text-align:left;background:#fff;
      border:1px solid var(--line);border-radius:var(--r);cursor:pointer;font-family:inherit;
      font-size:14.5px;line-height:1.7;padding:13px 15px;margin-bottom:9px;transition:all .12s;}
-.opt:hover{border-color:var(--navy);background:#F7FAFE;}
+@media(hover:hover){.opt:hover{border-color:var(--navy);background:#F7FAFE;}}
 .opt.sel{border-color:var(--navy);background:#E8F0FB;box-shadow:0 0 0 2px rgba(18,58,107,.15);}
 .opt .mk{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;
          background:#EDF2F9;border:1px solid var(--line);font-weight:700;font-size:13px;}
@@ -115,3 +115,11 @@ h2{font-size:16px;margin-bottom:10px;}
 .mt-wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0;}
 .mt-col{display:flex;flex-direction:column;gap:6px;}
 @media(max-width:680px){ .mt-wrap{grid-template-columns:1fr;} }
+
+/* スマホ（2026-12-17）：上のバーを1段に（2段だと約100pxを占めていた）。題名は省略記号で詰める */
+@media(max-width:600px){
+  .bar{flex-wrap:nowrap;gap:8px;padding:9px 12px;padding-top:calc(9px + env(safe-area-inset-top));}
+  .bar .home{flex:none;}
+  .bar .ttl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;}
+  .timer{flex:none;font-size:14px;padding:4px 10px;}
+}

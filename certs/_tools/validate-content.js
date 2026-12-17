@@ -346,7 +346,7 @@ function validate(rel){
   head('ルール9 用語カード・用語問題の作り方');
   {
     const L = require('./lint-terms.js');
-    const cardBad = L.lintCards(SAMPLE);
+    const cardBad = L.PATTERN_DECK.includes(rel) ? [] : L.lintCards(SAMPLE);
     const qBad = [].concat(L.lintQuestions(QQ,'四択'), L.lintQuestions(SCENARIO_Q,'シナリオ'), L.lintQuestions(MULTI_Q,'複数選択'), L.lintQuestions(PSEUDO_Q,'科目B'));
     cardBad.length
       ? bad(`用語カード ${cardBad.length}枚に問題（答えもれ・複数用語・総称など）。node _tools/lint-terms.js ${rel} -v で確認\n       例: ` + cardBad.slice(0,3).map(c=>c.id+' '+c.term+'（'+c.issues.join('／')+'）').join(' / '))

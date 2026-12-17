@@ -58,13 +58,14 @@ michael-803.github.io/
 
 **模試を足す**：`cert.js` に `CERT.mock`（仕様は `_engine/mock.js` 冒頭）→ `features.mock:true` → `mock-exam.html` をコピーし、タイトルと `MockBoot({QQ:QQ, ...})` に渡すバンクを書き換え → `_tools/verify-mock.js` に資格の節を足す。
 
-**作問**：`_tools/作問ルール.md` を必ず守る。50問ずつのチャンクで作る。試験時間・問題数・配分・合格点は毎回公式の一次情報で確認する（記憶で書かない）。問題はすべて独自作成。
+**作問**：`_tools/作問ルール.md` を必ず守る（単語カードは1枚1用語・裏に答えを書かない＝ルール9）。50問ずつのチャンクで作る。試験時間・問題数・配分・合格点は毎回公式の一次情報で確認する（記憶で書かない）。問題はすべて独自作成。
 
 ## 検証（コミット前に回す）
 
 ```bash
 cd certs
-node _tools/validate-content.js       # 全資格のコンテンツ検査（件数・ID・作問ルール）
+node _tools/validate-content.js       # 全資格のコンテンツ検査（件数・ID・作問ルール1〜9）
+node _tools/lint-terms.js -v          # 用語カード・用語問題の作り方（答えもれ・複数用語・総称・手がかり語）を一覧
 node _tools/verify-custom-engine.js   # 実 engine.js で全資格×全タブを描画
 node _tools/verify-mock.js            # 模試の組み立て・配分・採点（全形式）
 node _tools/verify-custom.js          # ユーザー作成資格の純関数

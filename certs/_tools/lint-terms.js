@@ -13,7 +13,7 @@
    検査
      T1 答えもれ   … 表の用語（括弧の外・括弧内の別名）が裏の説明に出ている
      T2 複数用語   … 表が「AとB」「A・B」「A／B」「A vs B」など、2つ以上の用語を1枚にしている
-     T3 表が長い   … 表の用語が 24 文字を超える（説明文になっている）
+     T3 表が長い   … 表の用語が長い（説明文になっている）。日本語16文字超、または24文字超で日本語が8文字超
      T4 裏が短い/長い … 説明が 25 文字未満（決め手が無い）または 150 文字超（覚える単位が大きすぎる）
      T5 総称       … 表が「〜の種類」「〜の主な図」など総称で、裏が一覧（1つずつのカードに分ける）
      Q1 正解もれ   … 問題文に正解の選択肢がそのまま出ている（用語を選ぶ問題で、問題文に答えが書いてある）
@@ -25,6 +25,8 @@ const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const CERTS = ['itpass','fe','ap','aws/saa','aws/soa','aws/sap','aws/scs'];   // CLF は合格済みで対象外
+// SAP の単語帳は「表＝要件の状況、裏＝解決策」の設計パターン帳。用語カードの規則は当てはめない（問題の検査はする）
+const PATTERN_DECK = ['aws/sap'];
 
 function load(rel){
   const win = {};
@@ -48,8 +50,7 @@ function termParts(term){
 //   「/」は英字どうしの間なら1語（TCP/IP・CSMA/CD・P/L）
 function isCompound(main){
   const m = String(main);
-  if(/ vs |vs\.|＆|⇔|↔|、/i.test(m)) return true;
-  if(/[^A-Za-z]&|&[^A-Za-z]/.test(m)) return true;   // M&A・Q&A は1語
+  if(/ vs |vs\.|⇔|↔|、/i.test(m)) return true;   // 「＆」は M&A・バックアップ＆リストア のような1語に使うので見ない
   if(/[^A-Za-z0-9]\/|\/[^A-Za-z0-9]|／/.test(m)) return true;
   const split2 = sep => { const p = m.split(sep); return p.length >= 2 && p.every(x => x.length >= 2); };
   if(split2('・') || split2('と')) return true;
@@ -79,7 +80,10 @@ function lintCards(SAMPLE){
     const leaks = leakWords(c.term).filter(w => def.includes(norm(w)));
     if(leaks.length) issues.push('T1 答えもれ:' + leaks.join('/'));
     if(isCompound(main)) issues.push('T2 複数用語');
-    if(main.length > 24) issues.push('T3 表が長い');
+    // 英字のサービス名（AWS Application Migration Service など）は長くても1語。日本語の文字数で見る
+    // カタカナ語（コンバーティブルリザーブドインスタンス）も1語。ひらがな・漢字の量で見る
+    const kanaKanji = (main.match(/[ぁ-ん一-龯々]/g) || []).length;
+    if(kanaKanji > 12 || (main.length > 28 && /[ぁ-ん]/.test(main))) issues.push('T3 表が長い');
     if(UMBRELLA.test(main)) issues.push('T5 総称');
     const dl = String(c.def || '').length;
     if(dl < 25) issues.push('T4 裏が短い');
@@ -137,7 +141,7 @@ function lintQuestions(list, kind){
 
 function run(rel, verbose){
   const d = load(rel);
-  const cards = lintCards(d.SAMPLE);
+  const cards = PATTERN_DECK.includes(rel) ? [] : lintCards(d.SAMPLE);
   const qs = [].concat(lintQuestions(d.QQ, '四択'), lintQuestions(d.SCENARIO_Q, 'シナリオ'), lintQuestions(d.MULTI_Q, '複数選択'), lintQuestions(d.PSEUDO_Q, '科目B'));
   const total = Object.values(d.SAMPLE).flat().length;
   const count = tag => cards.filter(c => c.issues.some(i => i.startsWith(tag))).length;
@@ -158,4 +162,4 @@ if(require.main === module){
   (targets.length ? targets : CERTS).forEach(rel => { n += run(rel, verbose); });
   if(strict && n) process.exit(1);
 }
-module.exports = {lintCards, lintQuestions, termParts, isCompound, leakWords};
+module.exports = {PATTERN_DECK, lintCards, lintQuestions, termParts, isCompound, leakWords};

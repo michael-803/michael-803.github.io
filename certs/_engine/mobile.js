@@ -12,6 +12,9 @@
 //     ?v= の版数が今と違えば、画面下に「更新」ボタンを出す。押すまでは何もしない（解いている途中を壊さない）
 //  4) スマホで問題を解いたあと、解説が画面の下に隠れていたら見える位置までスクロールする
 //     次の問題に移ったときは、問題の頭が画面の上に隠れていたら頭まで戻す（問題文が変わったときだけ）
+//  5) 図をタップすると全画面で大きく見せる（2026-12-18）
+//     図は幅400px前後で描いてあり、スマホでは7px台の文字まで縮む。1) で拡大を止めているので指で広げられない。
+//     そこでタッチの端末に限り、図に触れたら描いた幅（文字が11px台になる大きさ）以上で全画面に出し、はみ出す分は指で動かす
 // ============================================================
 (function(){
   var stop = function(e){ if(e.cancelable) e.preventDefault(); };
@@ -110,6 +113,56 @@
     });
     document.addEventListener('DOMContentLoaded', function(){
       mo.observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:['class'], attributeOldValue:true});
+    });
+  }
+
+  // ── 5) 図の拡大 ──
+  var touchOnly = window.matchMedia && matchMedia('(hover:none)').matches;
+  if(touchOnly){
+    var css = document.createElement('style');
+    css.textContent =
+      '.q-figure{cursor:zoom-in;}' +
+      '.q-figure::after{content:"タップで拡大";display:block;font-size:11px;opacity:.6;margin-top:6px;}' +
+      '.fig-zoom{position:fixed;inset:0;z-index:9999;background:var(--bg,#fff);overflow:auto;' +
+        '-webkit-overflow-scrolling:touch;padding:60px 12px 32px;}' +
+      '.fig-zoom .q-figure{margin:0;display:inline-block;min-width:100%;box-sizing:border-box;cursor:default;}' +
+      '.fig-zoom .q-figure::after{content:none;}' +
+      '.fig-zoom-close{position:fixed;top:10px;right:12px;z-index:10000;font:inherit;font-size:15px;' +
+        'padding:8px 16px;border-radius:999px;border:1px solid currentColor;background:var(--bg,#fff);color:inherit;}';
+    document.head.appendChild(css);
+
+    var openZoom = function(fig){
+      var ov = document.createElement('div');
+      ov.className = 'fig-zoom';
+      ov.setAttribute('role', 'dialog');
+      ov.setAttribute('aria-label', '図の拡大表示');
+      var box = fig.cloneNode(true);
+      var svg = box.querySelector('svg');
+      if(svg && svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width){
+        var vb = svg.viewBox.baseVal;
+        var w = Math.max(vb.width, window.innerWidth - 24 - 30);   // 描いた幅より小さくしない
+        svg.style.maxWidth = 'none';
+        svg.style.width = w + 'px';
+        svg.style.height = (w * vb.height / vb.width) + 'px';
+      }
+      var close = document.createElement('button');
+      close.type = 'button';
+      close.className = 'fig-zoom-close';
+      close.textContent = '閉じる';
+      ov.appendChild(box);
+      ov.appendChild(close);
+      var prev = document.documentElement.style.overflow;
+      document.documentElement.style.overflow = 'hidden';
+      var done = function(){ document.documentElement.style.overflow = prev; ov.remove(); };
+      ov.addEventListener('click', done);     // どこを触っても閉じる（指で動かしてもクリックにはならない）
+      document.body.appendChild(ov);
+      // 横にはみ出すときは左端から見せる（図の見出しは左上にある）。右は指で動かす
+    };
+    document.addEventListener('click', function(e){
+      var t = e.target;
+      if(!t || !t.closest || t.closest('.fig-zoom')) return;
+      var fig = t.closest('.q-figure');
+      if(fig) openZoom(fig);
     });
   }
 })();

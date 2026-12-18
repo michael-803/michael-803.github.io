@@ -480,8 +480,11 @@ function renderBetween(){
 
   el('app').innerHTML =
     '<div class="card">' +
+      (done.byTimeout ? '<p class="sub" style="color:var(--ng)">' + ico('clock') + ' 制限時間に達したため終了しました</p>' : '') +
       '<div class="sec-head"><div class="t">' + esc(done.name) + ' が終了しました</div>' +
-        '<div class="s">' + done.correct + ' / ' + done.count + ' 問正解</div></div>' +
+        // 本番どおり、ここでは正解数を見せない（解答した数だけ）
+        '<div class="s">' + done.answered + ' / ' + done.count + ' 問に解答' +
+          (done.count - done.answered > 0 ? '（未解答 ' + (done.count - done.answered) + ' 問）' : '') + '</div></div>' +
       '<p class="note">科目ごとの得点はすべての科目を終えてから表示します。' +
         '本番も科目Aの結果を見てから科目Bを受けることはできません。</p>' +
       '<div class="nav">' +
@@ -546,7 +549,9 @@ function renderResult(){
       (r.byTimeout ? '<p class="sub" style="color:var(--ng)">' + ico('clock') +
                      ' 制限時間に達したため自動採点しました</p>' : '') +
       (r.partial ? '<p class="sub">一部の科目だけを受験した結果です</p>' : '') +
-      '<div class="big">' + r.total + '<small> / 1000</small></div>' +
+      // 総合点で判定しない試験（FE：科目ごとに600点）では、合算した点を大きく出すと誤解を招くので出さない。
+      // 科目ごとの点は下の箱に出る
+      (multi && PASS.total === null ? '' : '<div class="big">' + r.total + '<small> / 1000</small></div>') +
       '<div class="verdict ' + (r.pass ? 'pass' : 'fail') + '">' +
         (r.partial ? (r.pass ? '受験した科目は基準到達' : '基準に届かず')
                    : (r.pass ? '合格ライン到達' : '不合格')) + '</div>' +

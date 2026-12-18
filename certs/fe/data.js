@@ -1230,18 +1230,17 @@ const FIG_MAGIC = `<svg viewBox="0 0 340 150" width="340" role="img" aria-label=
 </svg>`;
 
 // 科目B 追加分（2026-12-17）
-const FIG_LOGINLOG = `<svg viewBox="0 0 470 175" width="470" role="img" aria-label="Webサイトのログイン失敗の記録。同じ送信元から、利用者IDを変えながら同じパスワードで1回ずつ試している">
-  <g fill="none" stroke="currentColor" stroke-width="1.3" font-size="11.5">
-    <text x="12" y="18" fill="currentColor" stroke="none">ログイン失敗の記録（抜粋・時刻順）</text>
-    ${[['時刻','送信元IP','利用者ID','入力したパスワード'],['02:10:01','203.0.113.7','sato','Spring2026!'],['02:10:03','203.0.113.7','suzuki','Spring2026!'],['02:10:05','203.0.113.7','tanaka','Spring2026!'],['02:10:07','203.0.113.7','ito','Spring2026!'],['…','…','（約900件の利用者IDで続く）','']].map(function(row, r){
-      return row.map(function(v, c){
-        var x = [14, 86, 190, 316][c];
-        return '<text x="' + x + '" y="' + (44 + r*24) + '" font-size="' + (r === 0 ? 10 : 11) + '" fill="' + (r === 0 ? 'var(--dim)' : 'currentColor') + '" stroke="none">' + v + '</text>';
-      }).join('');
-    }).join('')}
-    <line x1="12" y1="50" x2="458" y2="50" stroke="var(--dim)"/>
-  </g>
-</svg>`;
+const FIG_LOGINLOG = `<div role="img" aria-label="Webサイトのログイン失敗の記録。同じ送信元から、利用者IDを変えながら同じパスワードで1回ずつ試している" style="text-align:left">
+  <div style="font-size:13px;margin-bottom:6px">ログイン失敗の記録（抜粋・時刻順）</div>
+  <table style="border-collapse:collapse;font-size:11.5px;font-family:ui-monospace,Consolas,monospace;white-space:nowrap">
+    <tr style="opacity:.65;border-bottom:1px solid currentColor"><th style="padding:3px 6px 3px 0;font-weight:normal;text-align:left">時刻</th><th style="padding:3px 6px 3px 0;font-weight:normal;text-align:left">送信元IP</th><th style="padding:3px 6px 3px 0;font-weight:normal;text-align:left">利用者ID</th><th style="padding:3px 6px 3px 0;font-weight:normal;text-align:left">パスワード</th></tr>
+    <tr><td style="padding:3px 6px 3px 0">02:10:01</td><td style="padding:3px 6px 3px 0">203.0.113.7</td><td style="padding:3px 6px 3px 0">sato</td><td style="padding:3px 6px 3px 0">Spring2026!</td></tr>
+    <tr><td style="padding:3px 6px 3px 0">02:10:03</td><td style="padding:3px 6px 3px 0">203.0.113.7</td><td style="padding:3px 6px 3px 0">suzuki</td><td style="padding:3px 6px 3px 0">Spring2026!</td></tr>
+    <tr><td style="padding:3px 6px 3px 0">02:10:05</td><td style="padding:3px 6px 3px 0">203.0.113.7</td><td style="padding:3px 6px 3px 0">tanaka</td><td style="padding:3px 6px 3px 0">Spring2026!</td></tr>
+    <tr><td style="padding:3px 6px 3px 0">02:10:07</td><td style="padding:3px 6px 3px 0">203.0.113.7</td><td style="padding:3px 6px 3px 0">ito</td><td style="padding:3px 6px 3px 0">Spring2026!</td></tr>
+    <tr style="opacity:.65"><td style="padding:3px 6px 3px 0">…</td><td style="padding:3px 6px 3px 0">…</td><td colspan="2" style="padding:3px 6px 3px 0">（利用者IDを変えて約900件）</td></tr>
+  </table>
+</div>`;
 
 const PSEUDO_Q = [
 {id:'P001',c:'algo',d:1,
@@ -1702,6 +1701,8 @@ const CHEATSHEETS = [
       ['while (条件式) 〜 endwhile','前判定繰返し','do 〜 while (条件式) は後判定'],
       ['配列[要素番号]','配列要素へのアクセス','要素番号は 1 から始まる'],
       ['{ } ／ {n個の未定義の値}','配列の内容／未定義で初期化','空配列は { }'],
+      ['x ÷ y の商','割り算の整数部分','余りは x mod y。「の商」が無い ÷ は小数まで求める'],
+      ['配列の要素数 ／ 配列の末尾 に x を追加する','要素の個数／末尾に1つ足す','追加すると要素数が1増える'],
     ] },
   { id:'legal', icon:'scale', title:'知的財産権と契約形態',
     headers:['項目','内容','間違えやすい点'],
@@ -1744,6 +1745,9 @@ const CHEATSHEETS = [
       ['伝送時間','データ量 ÷ 実効速度','バイト→ビットは8倍'],
       ['損益分岐点売上高','固定費 ÷（1 − 変動費率）','分母は（1 − 変動費率）'],
       ['画像のデータ量','幅 × 高さ × 色深度 ÷ 8','答えをバイトで問われたら8で割る'],
+      ['音声のデータ量','サンプリング周波数 × 量子化ビット数 × チャネル数 × 秒数 ÷ 8','ステレオは2チャネル。秒数を掛け忘れない'],
+      ['二分探索の最大比較回数','⌊log₂n⌋ ＋ 1','候補が1件になった後、その1件と比べる1回を足す'],
+      ['営業利益','営業利益 ＝ 売上高 − 売上原価 − 販売費及び一般管理費','売上総利益（粗利）は販管費を引く前'],
     ] },
   {id:'algo', icon:'code', title:'アルゴリズムとデータ構造の使い分け（科目B）',
    headers:['用途', '選ぶもの', '計算量の目安', '科目Bでの見分け方'],
@@ -1767,7 +1771,7 @@ const CHEATSHEETS = [
      ['トレースの進め方', '変数を横に並べた表を書き、1行ずつ値を更新する', '頭の中で追わない。3〜4行書けば規則が見える'],
      ['境界値', '0件・1件・最後の要素で確かめる', '「n個目まで」と「n−1個目まで」の違いで答えが変わる'],
      ['再帰', '基底（終了条件）から先に確かめ、小さい値で手を動かす', 'f(1)、f(2) を求めてから f(5) を組み立てる'],
-     ['セキュリティ4問', '擬似言語でも問われるのは仕組みの理解', '「許可リストか拒否リストか」「認証と認可の順序」を意識する'],
+     ['情報セキュリティ4問', 'プログラムではなく、会社の事例を読んで答える問題', '「被害を広げない初動」「攻撃の名前と効く対策の組」「原因に効く対策か」を意識する'],
    ]},
   {id:'dbsql', icon:'database', title:'正規化とSQLの読み解き',
    headers:['項目', '内容', 'つまずきやすい点'],
@@ -1779,7 +1783,7 @@ const CHEATSHEETS = [
      ['WHERE と HAVING', 'WHERE は集計前の行、HAVING は集計後のグループに条件を付ける', 'COUNT や SUM の条件は HAVING に書く'],
      ['内部結合と外部結合', '内部結合は両方にある行だけ。外部結合は片方に無くても残す', '「該当が無い行も出したい」なら外部結合'],
      ['主キーと外部キー', '主キーは行を一意に決める。外部キーは他の表の主キーを参照する', '参照整合性：参照先に無い値は入れられない'],
-     ['トランザクション', 'ACID特性。コミットで確定、ロールバックで取消し', '障害復旧はロールフォワード（前進復帰）と対で覚える'],
+     ['トランザクション', 'ACID特性。コミットで確定、ロールバックで取消し', '媒体障害はバックアップ＋更新後ログでロールフォワード、処理の異常終了は更新前ログでロールバック'],
    ]},
   {id:'crypto', icon:'lock', title:'暗号・認証技術の使い分け',
    headers:['やりたいこと', '使う技術', '鍵の使い方', '補足'],

@@ -736,13 +736,15 @@ async function renderTests(){
     S.qs.forEach(function(x, i){ S.ans[i] = x.ref.a; });
     Mock.confirmFinish();
     ok('科目のあいだの画面が描ける', html().indexOf('科目Bへ進む') >= 0);
+    ok('科目のあいだでは正解数を見せない（本番どおり）', html().indexOf('問正解') < 0 && html().indexOf('問に解答') >= 0);
     Mock.nextSection();
     ok('科目Bの出題画面が描ける', html().indexOf('問 1 / 20') >= 0);
     ok('擬似言語のコードが表示される', html().indexOf('pseudo-code') >= 0);
 
     S.qs.forEach(function(x, i){ if(i < 5) S.ans[i] = x.ref.a; });
     Mock.confirmFinish();
-    ok('結果画面が描ける', html().indexOf('/ 1000') >= 0);
+    ok('結果画面が描ける', html().indexOf('解答を確認する') >= 0);
+    ok('総合点で判定しない試験では合算点を大きく出さない', html().indexOf('/ 1000') < 0);
     ok('科目ごとの得点が並ぶ', html().indexOf('sec-box') >= 0);
     ok('不合格の理由が説明される', html().indexOf('合算では判定しません') >= 0);
 

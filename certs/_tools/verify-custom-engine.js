@@ -578,7 +578,7 @@ function staticTests(){
      vm.runInContext('FC_CATS.length === Object.keys(SAMPLE).length', ctx), true);
   eq('組み込みカード331枚', vm.runInContext('buildCards().length', ctx), 331);
   eq('すべて組み込みカード', vm.runInContext('buildCards().every(c=>c.builtin===true)', ctx), true);
-  eq('科目A 72問', vm.runInContext('QQ.length', ctx), 72);
+  eq('科目A 112問', vm.runInContext('QQ.length', ctx), 112);
   eq('シナリオ 57問', vm.runInContext('SCENARIO_Q.length', ctx), 57);
   eq('科目B 70問', vm.runInContext('PSEUDO_Q.length', ctx), 70);
 

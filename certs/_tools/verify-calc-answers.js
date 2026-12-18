@@ -58,10 +58,28 @@ const SPEC = {
   Q053: () => 24 * 8 / 8,
   Q060: () => longest([[1,2,6],[2,4,5],[1,3,3],[3,4,6]], 1, 4) - 6 - 3,    // FIG_ARROW2：Bの最遅開始＝全体−D−B
   Q065: () => 480 / (1 - 0.6),
+  // 2026-12-18 追加分（テクノロジ系）
+  Q074: () => parseInt('2F', 16),
+  Q075: () => { const f = [0, 1, 1]; for(let n = 3; n <= 7; n++) f[n] = f[n-1] + f[n-2]; return f[7]; },
+  Q078: () => [1,0,1,1].reduce((v, b, i) => v + b / 2 ** (i + 1), 0),
+  Q079: () => round(4 / 3e9 * 1e9, 2),
+  Q080: () => { const done = []; for(let k = 0; k < 10; k++) done.push(k + 5); return Math.max(...done); },   // k番目の命令は k クロック目に入り、5段を通って完了
+  Q083: () => 1 / (0.2 + 0.8 / 4),
+  Q084: () => (4 - 1) * 2,
+  Q085: () => round(1 - (1 - 0.9) ** 3, 3),
+  Q088: () => { const jobs = [[0,4],[1,3],[2,1]]; let t = 0, sum = 0; jobs.forEach(([arr, run]) => { t = Math.max(t, arr) + run; sum += t - arr; }); return round(sum / 3, 1); },
+  Q089: () => { const ref = '1 2 3 4 1 2 5 1 2 3 4 5'.split(' '); const mem = []; let f = 0; ref.forEach(p => { if(!mem.includes(p)){ f++; if(mem.length === 3) mem.shift(); mem.push(p); } }); return f; },
+  Q092: () => 8000 * 8 * 60 / 8 / 1000,
+  Q101: () => 2 ** (32 - 28) - 2,
+  Q103: () => 500 * 8 / (100 * 0.8),
+  Q106: () => 10 * 9 / 2,
+  Q094: () => { const dept = ['営業','開発','営業','総務','開発','営業']; const n = {}; dept.forEach(d => n[d] = (n[d]||0) + 1); return Object.values(n).filter(v => v >= 2).length; },
+  Q100: () => { const h = {P:10, Q:50, R:70, S:60}; const net = k => h[k] & 192; return Object.keys(h).find(k => Object.keys(h).filter(j => net(j) === net(k)).length === 1); },
+  Q107: () => { const r = {A:[0.1,500], B:[0.4,100], C:[0.05,2000], D:[0.3,200]}; return Object.keys(r).sort((x, y) => r[y][0]*r[y][1] - r[x][0]*r[x][1])[0]; },
   S046: () => round(475 / (475 + 25), 3),
   S057: () => 2400 - 1500 - 600,
 };
-const TEXT = { Q042: o => o };   // 2進数の文字列はそのまま比べる
+const TEXT = { Q042: o => o, Q100: o => o, Q107: o => o };   // 文字列はそのまま比べる   // 2進数の文字列はそのまま比べる
 
 let ok = 0, ng = 0;
 for(const [id, f] of Object.entries(SPEC)){

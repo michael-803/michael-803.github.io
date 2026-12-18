@@ -106,7 +106,7 @@ function feTests(){
   section('母集団（収録数が本番を上回っているか）');
   const poolA = M.poolOf(secA), poolB = M.poolOf(secB);
   eq('科目Aの母集団（過去問72＋シナリオ57）', poolA.length, 129);   // 問題を足したらここも更新する
-  eq('科目Bの母集団（擬似言語）', poolB.length, 62);   // 問題を足したらここも更新する
+  eq('科目Bの母集団（擬似言語）', poolB.length, 70);   // 問題を足したらここも更新する
   secA.groups.forEach(function(g){
     const n = poolA.filter(function(q){ return g.cats.indexOf(q.c) >= 0; }).length;
     ok('科目A ' + g.name + ' の在庫 ' + n + '問 ≧ 必要 ' + g.n + '問', n >= g.n);
@@ -115,6 +115,13 @@ function feTests(){
     const n = poolB.filter(function(q){ return g.cats.indexOf(q.c) >= 0; }).length;
     ok('科目B ' + g.name + ' の在庫 ' + n + '問 ≧ 必要 ' + g.n + '問', n >= g.n);
   });
+
+  section('科目Bの情報セキュリティは事例文（コードなし）を優先する');
+  let codeInSec = 0;
+  for(let t = 0; t < 20; t++){
+    M.buildSection(secB).forEach(function(x){ if(x.ref.c === 'security' && x.ref.code) codeInSec++; });
+  }
+  ok('20回組み立てて、セキュリティにコードつきの問題が混ざらない（事例文が12問あるため）', codeInSec === 0);
 
   section('組み立て（10回まわして毎回同じ条件を満たすか）');
   let okCount = 0, dupFound = 0, sameAsPrev = 0;

@@ -102,7 +102,13 @@ function buildSection(sec){
   const pool = poolOf(sec);
   const picked = [], used = new Set();
   (sec.groups || []).forEach(g => {
-    shuffle(pool.filter(q => g.cats.indexOf(q.c) >= 0 && !used.has(q.id)))
+    // g.prefer（関数・任意）：当てはまる問題を先に選び、足りない分だけ残りから補う
+    //   例：FE の情報セキュリティは本番どおり事例文（コードなし）を優先する
+    const cand = shuffle(pool.filter(q => g.cats.indexOf(q.c) >= 0 && !used.has(q.id)));
+    const ordered = typeof g.prefer === 'function'
+      ? cand.filter(q => g.prefer(q)).concat(cand.filter(q => !g.prefer(q)))
+      : cand;
+    ordered
       .slice(0, g.n)
       .forEach(q => { picked.push(q); used.add(q.id); });
   });

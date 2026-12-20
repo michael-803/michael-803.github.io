@@ -746,7 +746,14 @@ async function renderTests(){
     ok('科目のあいだでは正解数を見せない（本番どおり）', html().indexOf('問正解') < 0 && html().indexOf('問に解答') >= 0);
     Mock.nextSection();
     ok('科目Bの出題画面が描ける', html().indexOf('問 1 / 20') >= 0);
-    ok('擬似言語のコードが表示される', html().indexOf('pseudo-code') >= 0);
+    // 情報セキュリティは事例文（コードなし）なので、コードつきの問題に移ってから確かめる
+    const codeAt = S.qs.findIndex(function(x){ return x.ref.code; });
+    Mock.jump(codeAt);
+    ok('擬似言語のコードが表示される', codeAt >= 0 && html().indexOf('pseudo-code') >= 0);
+    const caseAt = S.qs.findIndex(function(x){ return !x.ref.code; });
+    Mock.jump(caseAt);
+    ok('事例文の問題では〔プログラム〕欄を出さない', caseAt >= 0 && html().indexOf('pseudo-code') < 0);
+    Mock.jump(0);
 
     S.qs.forEach(function(x, i){ if(i < 5) S.ans[i] = x.ref.a; });
     Mock.confirmFinish();

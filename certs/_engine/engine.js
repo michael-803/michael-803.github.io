@@ -892,15 +892,33 @@ function fcFormsHtml(formCatDefault){
     </div>
 
     <div class="add-card-form" id="bulk-card-form">
-      <div class="form-group"><label>まとめて追加（1行に1枚）</label>
-        <textarea id="bulk-text" style="min-height:150px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;" placeholder="用語[タブ]意味　または　用語 | 意味&#10;例）&#10;スラッシング | 仮想記憶でページの入れ替えが多発し、処理がほとんど進まなくなる状態&#10;&#10;JSON（[{&quot;term&quot;:&quot;…&quot;,&quot;def&quot;:&quot;…&quot;,&quot;cat&quot;:&quot;カテゴリ名&quot;}]）も貼り付けられます。&#10;意味の中の \\n は改行になります。"></textarea>
+      <div class="form-group"><label for="bulk-text">まとめて追加　<span class="bulk-sub">Excel・Word・Googleドキュメントの表や、AIチャットの一覧をそのまま貼り付けられます</span></label>
+        <textarea id="bulk-text" class="bulk-text" oninput="renderBulkPreview()" placeholder="用語1&#9;意味1&#10;用語2&#9;意味2&#10;用語3&#9;意味3&#10;&#10;「用語 | 意味」や JSON（[{&quot;term&quot;:&quot;…&quot;,&quot;def&quot;:&quot;…&quot;,&quot;cat&quot;:&quot;カテゴリ名&quot;}]）も読めます"></textarea>
       </div>
-      <div class="form-group"><label>カテゴリ（行・JSONで指定が無いもの）</label>
-        <select id="bulk-cat">${FC_CATS_DEF.map(c=>`<option value="${escHtml(c.id)}"${formCatDefault===c.id?' selected':''}>${escHtml(c.name)}</option>`).join('')}</select>
+      <div class="bulk-seps">
+        <fieldset class="bulk-sep" onchange="renderBulkPreview()">
+          <legend>用語と意味のあいだ</legend>
+          <label><input type="radio" name="bulk-tsep" value="auto" checked> 自動（タブ か ｜）</label>
+          <label><input type="radio" name="bulk-tsep" value="tab"> タブ</label>
+          <label><input type="radio" name="bulk-tsep" value="comma"> カンマ</label>
+          <label class="bulk-custom"><input type="radio" name="bulk-tsep" value="custom" aria-label="用語と意味のあいだを自分で決める">
+            <input type="text" id="bulk-tsep-custom" placeholder="カスタム（例：＝）" oninput="bulkPickCustom('bulk-tsep')"></label>
+        </fieldset>
+        <fieldset class="bulk-sep" onchange="renderBulkPreview()">
+          <legend>カードのあいだ</legend>
+          <label><input type="radio" name="bulk-csep" value="newline" checked> 改行</label>
+          <label><input type="radio" name="bulk-csep" value="semicolon"> セミコロン</label>
+          <label class="bulk-custom"><input type="radio" name="bulk-csep" value="custom" aria-label="カードのあいだを自分で決める">
+            <input type="text" id="bulk-csep-custom" placeholder="カスタム（空行なら \\n\\n）" oninput="bulkPickCustom('bulk-csep')"></label>
+        </fieldset>
+        <div class="form-group bulk-catpick"><label for="bulk-cat">カテゴリ（行で指定が無いもの）</label>
+          <select id="bulk-cat" onchange="renderBulkPreview()">${FC_CATS_DEF.map(c=>`<option value="${escHtml(c.id)}"${formCatDefault===c.id?' selected':''}>${escHtml(c.name)}</option>`).join('')}</select>
+        </div>
       </div>
+      <div class="bulk-preview" id="bulk-preview" aria-live="polite"></div>
       <div class="form-actions">
         <button class="btn btn-secondary" onclick="closeBulkForm()">キャンセル</button>
-        <button class="btn btn-primary" onclick="submitBulkCards()" style="width:auto">追加</button>
+        <button class="btn btn-primary" onclick="submitBulkCards()" style="width:auto" id="bulk-add-btn">追加</button>
       </div>
     </div>
 `;
@@ -914,7 +932,7 @@ function fcFormsHtml(formCatDefault){
 function openBulkForm(){
   closeAddForm();
   const f = document.getElementById('bulk-card-form');
-  if(f){ f.classList.add('open'); const t = document.getElementById('bulk-text'); if(t) t.focus(); }
+  if(f){ f.classList.add('open'); renderBulkPreview(); const t = document.getElementById('bulk-text'); if(t) t.focus(); }
 }
 function closeBulkForm(){
   const f = document.getElementById('bulk-card-form');
@@ -928,8 +946,36 @@ function resolveCatId(v){
   if(CAT_ID_TO_NAME['cat_' + v]) return 'cat_' + v;
   return null;
 }
+// 区切りの指定（2026-12-20）。termSep: 'auto'|'tab'|'comma'|任意の文字列、cardSep: 'newline'|'semicolon'|任意の文字列
+// カスタム欄の \n \t は改行・タブとして扱う
+function bulkSepValue(v, kind){
+  if(kind === 'term') return v === 'tab' ? '\t' : v === 'comma' ? ',' : v;
+  return v === 'newline' ? '\n' : v === 'semicolon' ? ';' : v;
+}
+function unescSep(s){ return String(s || '').replace(/\\n/g, '\n').replace(/\\t/g, '\t'); }
+// 区切り文字で表を読む。"…" で囲まれた欄の中の区切り・改行はそのまま残す（Excel はセル内改行のある欄を "…" で囲んでコピーする）
+function splitDelimited(text, fs, rs){
+  const rows = []; let row = [], cell = '', i = 0, quoted = false;
+  const at = (sep) => sep && text.startsWith(sep, i);
+  while(i < text.length){
+    const ch = text[i];
+    if(quoted){
+      if(ch === '"' && text[i+1] === '"'){ cell += '"'; i += 2; continue; }
+      if(ch === '"'){ quoted = false; i++; continue; }
+      cell += ch; i++; continue;
+    }
+    if(ch === '"' && cell.trim() === '' && text.indexOf('"', i + 1) > i){ quoted = true; cell = ''; i++; continue; }
+    if(rs === '\n' && ch === '\r' && text[i+1] === '\n'){ i++; continue; }
+    if(at(fs)){ row.push(cell); cell = ''; i += fs.length; continue; }
+    if(at(rs)){ row.push(cell); rows.push(row); row = []; cell = ''; i += rs.length; continue; }
+    cell += ch; i++;
+  }
+  row.push(cell); rows.push(row);
+  return rows;
+}
 // 返り値：[{term, def, cat|null}]。JSONとして読めない場合は null
-function parseBulkCards(text){
+function parseBulkCards(text, opts){
+  opts = opts || {};
   text = String(text || '').trim();
   if(!text) return [];
   const fixNl = s => String(s == null ? '' : s).replace(/\\n/g, '\n').trim();
@@ -943,36 +989,108 @@ function parseBulkCards(text){
       cat:  resolveCatId(x.cat || x.category || x['カテゴリ']),
     })).filter(x => x && x.term && x.def);
   }
-  return text.split(/\r?\n/).map(line => {
-    if(!line.trim()) return null;
-    let parts = line.split('\t');
-    if(parts.length < 2) parts = line.split(/\s*[|｜]\s*/);
-    if(parts.length < 2) return null;
+  const tsep = opts.termSep || 'auto';
+  const rs = unescSep(bulkSepValue(opts.cardSep || 'newline', 'card')) || '\n';
+  const pickCat = parts => {
     let cat = null;
     if(parts.length >= 3){
       cat = resolveCatId(parts[parts.length - 1]);
       if(cat) parts = parts.slice(0, -1);
     }
-    return { term: fixNl(parts[0]), def: fixNl(parts.slice(1).join(' | ')), cat };
+    return [parts, cat];
+  };
+  let table;
+  if(tsep === 'auto' && text.indexOf('\t') >= 0){
+    // タブを含む＝表計算ソフトや文書の表からのコピー。セル内改行（"…"）も読めるタブ区切りとして扱う
+    // タブの無い行は、以前どおり ｜ でも分ける
+    table = splitDelimited(text, '\t', rs).map(r => !r.join('').trim() ? null : r.length < 2 ? r[0].split(/\s*[|｜]\s*/) : r);
+  }else if(tsep === 'auto'){
+    // 以前からの読み方：行ごとにタブ、無ければ ｜ で分ける
+    table = text.split(rs).map(line => {
+      if(!line.trim()) return null;
+      let parts = line.split('\t');
+      if(parts.length < 2) parts = line.split(/\s*[|｜]\s*/);
+      return parts;
+    });
+  }else{
+    const fs = unescSep(bulkSepValue(tsep, 'term'));
+    if(!fs) return [];
+    table = splitDelimited(text, fs, rs).map(r => r.join('').trim() ? r : null);
+  }
+  const joiner = tsep === 'auto' ? (text.indexOf('\t') >= 0 ? ' ' : ' | ') : unescSep(bulkSepValue(tsep, 'term'));
+  return table.map(parts => {
+    if(!parts || parts.length < 2) return null;
+    let cat; [parts, cat] = pickCat(parts);
+    return { term: fixNl(parts[0]), def: fixNl(parts.slice(1).join(joiner)), cat };
   }).filter(x => x && x.term && x.def);
+}
+// 画面で選んだ区切り
+function bulkOpts(){
+  const val = name => { const r = document.querySelector('input[name="' + name + '"]:checked'); return r ? r.value : null; };
+  const custom = id => (document.getElementById(id) || {}).value || '';
+  let termSep = val('bulk-tsep') || 'auto', cardSep = val('bulk-csep') || 'newline';
+  if(termSep === 'custom') termSep = custom('bulk-tsep-custom');
+  if(cardSep === 'custom') cardSep = custom('bulk-csep-custom') || 'newline';
+  return { termSep, cardSep };
+}
+function bulkPickCustom(name){
+  const r = document.querySelector('input[name="' + name + '"][value="custom"]');
+  if(r) r.checked = true;
+  renderBulkPreview();
+}
+// 追加の計画：行ごとにカテゴリと重複を決める（プレビューと追加で同じ判定を使う）
+function bulkPlan(rows, defCat){
+  const norm = s => String(s).replace(/\s+/g, '').toLowerCase();
+  const all = buildCards();
+  const existing = new Set(all.map(c => c.catId + '\u0000' + norm(c.term)));
+  const otherCat = {};   // 用語 → それがあるカテゴリ（同じカテゴリでなければ追加はするが、プレビューで知らせる）
+  all.forEach(c => { const t = norm(c.term); if(!otherCat[t]) otherCat[t] = c.catId; });
+  return rows.map(r => {
+    const cat = r.cat || defCat;
+    const k = cat + '\u0000' + norm(r.term);
+    const dup = existing.has(k);
+    existing.add(k);
+    const o = otherCat[norm(r.term)];
+    return { term: r.term, def: r.def, cat, dup, elsewhere: (!dup && o && o !== cat) ? o : null };
+  });
+}
+function renderBulkPreview(){
+  const box = document.getElementById('bulk-preview');
+  const btn = document.getElementById('bulk-add-btn');
+  if(!box) return;
+  const text = (document.getElementById('bulk-text') || {}).value || '';
+  const defCat = (document.getElementById('bulk-cat') || {}).value || (FC_CATS_DEF[0] || {}).id;
+  const rows = parseBulkCards(text, bulkOpts());
+  const setBtn = n => { if(btn){ btn.textContent = n ? n + '枚を追加' : '追加'; btn.disabled = !n; } };
+  if(rows === null){
+    box.innerHTML = '<div class="bulk-pv-head">プレビュー</div><p class="bulk-pv-empty">JSONとして読み取れません。カッコや引用符の閉じ忘れを確かめてください。</p>';
+    setBtn(0); return;
+  }
+  const plan = bulkPlan(rows, defCat);
+  const add = plan.filter(r => !r.dup).length, dup = plan.length - add;
+  const MAX = 200;
+  box.innerHTML = '<div class="bulk-pv-head">プレビュー <span>' + add + '枚のカード' + (dup ? '（重複 ' + dup + '枚は追加しない）' : '') + '</span></div>' +
+    (plan.length
+      ? '<ol class="bulk-pv-list">' + plan.slice(0, MAX).map(r =>
+          '<li class="' + (r.dup ? 'is-dup' : '') + '"><div class="bulk-pv-term">' + escHtml(r.term) + '</div>' +
+          '<div class="bulk-pv-def">' + escHtml(r.def) + '</div>' +
+          '<div class="bulk-pv-meta">' + escHtml(CAT_ID_TO_NAME[r.cat] || r.cat) + (r.dup ? '・<b>同じ用語があるので追加しない</b>' : '') + (r.elsewhere ? '・「' + escHtml(CAT_ID_TO_NAME[r.elsewhere] || r.elsewhere) + '」にも同じ用語があります' : '') + '</div></li>').join('') + '</ol>' +
+        (plan.length > MAX ? '<p class="bulk-pv-empty">ほか ' + (plan.length - MAX) + '枚（表示は先頭' + MAX + '枚まで）</p>' : '')
+      : '<p class="bulk-pv-empty">' + (text.trim() ? '用語と意味に分けられる行がありません。上の「用語と意味のあいだ」を貼り付けた形に合わせてください。' : 'まだプレビューするものがありません。') + '</p>');
+  setBtn(add);
 }
 function submitBulkCards(){
   const text = (document.getElementById('bulk-text') || {}).value;
   const defCat = (document.getElementById('bulk-cat') || {}).value || (FC_CATS_DEF[0] || {}).id;
-  const rows = parseBulkCards(text);
+  const rows = parseBulkCards(text, bulkOpts());
   if(rows === null){ toast('JSONとして読み取れませんでした','error'); return; }
-  if(!rows.length){ toast('追加できる行がありません（「用語 | 意味」の形で1行1枚）','error'); return; }
-  const norm = s => String(s).replace(/\s+/g, '').toLowerCase();
-  const existing = new Set(buildCards().map(c => c.catId + '\u0000' + norm(c.term)));
+  if(!rows.length){ toast('追加できる行がありません（区切りの選び方を確かめてください）','error'); return; }
   let added = 0, dup = 0;
   const base = Date.now();
-  rows.forEach((r, i) => {
-    const cat = r.cat || defCat;
-    const k = cat + '\u0000' + norm(r.term);
-    if(existing.has(k)){ dup++; return; }
-    existing.add(k);
-    if(!state.customCards[cat]) state.customCards[cat] = [];
-    state.customCards[cat].push({id: base + '-' + i, term: r.term, def: r.def});
+  bulkPlan(rows, defCat).forEach((r, i) => {
+    if(r.dup){ dup++; return; }
+    if(!state.customCards[r.cat]) state.customCards[r.cat] = [];
+    state.customCards[r.cat].push({id: base + '-' + i, term: r.term, def: r.def});
     added++;
   });
   save();

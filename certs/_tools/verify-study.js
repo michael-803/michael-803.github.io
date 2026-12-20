@@ -262,6 +262,22 @@ async function main(){
   const p3 = R(ctx, `parseBulkCards('[{"term":"MTBF","def":"平均故障間隔\\\\n長いほど良い","cat":"system"}]')`);
   ok('JSONを読む・\\nは改行・カテゴリIDの省略形', p3.length === 1 && p3[0].def.includes('\n') && p3[0].cat === 'cat_system');
   ok('壊れたJSONは null', R(ctx, `parseBulkCards('[{"term":')`) === null);
+  // 区切りを選ぶ（2026-12-20）
+  const q1 = R(ctx, `parseBulkCards('MTBF,平均故障間隔\\nMTTR,平均修復時間', {termSep:'comma', cardSep:'newline'})`);
+  ok('カンマ区切りを読む', q1.length === 2 && q1[1].def === '平均修復時間');
+  const q2 = R(ctx, `parseBulkCards('MTBF\\t平均故障間隔;MTTR\\t平均修復時間;', {termSep:'tab', cardSep:'semicolon'})`);
+  ok('セミコロンでカードを分ける・末尾の空は飛ばす', q2.length === 2 && q2[0].term === 'MTBF');
+  const q3 = R(ctx, `parseBulkCards('稼働率\\t"MTBF ÷ (MTBF＋MTTR)\\n高いほど良い"\\nMTTR\\t平均修復時間', {termSep:'tab', cardSep:'newline'})`);
+  ok('Excel のセル内改行（"…" で囲まれた欄）を1枚の中に残す', q3.length === 2 && q3[0].def.includes('\n') && q3[0].def.startsWith('MTBF'));
+  const q4 = R(ctx, `parseBulkCards('DNS＝名前解決\\n\\nNTP＝時刻合わせ', {termSep:'＝', cardSep:'\\\\n\\\\n'})`);
+  ok('カスタムの区切り（＝ と 空行）', q4.length === 2 && q4[1].term === 'NTP');
+  const q5 = R(ctx, `parseBulkCards('a,"b,c"', {termSep:'comma'})`);
+  ok('引用符の中のカンマは区切らない', q5.length === 1 && q5[0].def === 'b,c');
+  ok('区切りに合わない貼り付けは0枚', R(ctx, `parseBulkCards('用語 | 意味', {termSep:'comma'})`).length === 0);
+  const q6 = R(ctx, `parseBulkCards('稼働率\\t"MTBF ÷ (MTBF＋MTTR)\\n高いほど良い"\\nRAID5 | パリティを分散')`);
+  ok('自動：タブを含む貼り付けはセル内改行も読み、タブの無い行は ｜ で分ける', q6.length === 2 && q6[0].def.includes('\n') && q6[1].term === 'RAID5');
+  const plan = R(ctx, `bulkPlan([{term:SAMPLE['基礎理論'][0].term, def:'x', cat:null},{term:'新しい用語', def:'y', cat:null},{term:'新しい用語', def:'z', cat:null}], 'cat_theory')`);
+  ok('プレビューの判定：組み込みと同じ・貼り付け内の2回目は重複', plan.map(r => r.dup).join() === 'true,false,true');
   const before = R(ctx, `buildCards().length`);
   const builtinTerm = R(ctx, `SAMPLE['基礎理論'][0].term`);
   R(ctx, `document.getElementById('bulk-text').value = ${JSON.stringify(builtinTerm + ' | 重複\nテスト用語A | 意味A\nテスト用語A | 同じ用語\nテスト用語B | 意味B')};

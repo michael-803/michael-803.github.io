@@ -892,6 +892,7 @@ function fcFormsHtml(formCatDefault){
     </div>
 
     <div class="add-card-form" id="bulk-card-form">
+      <div class="bulk-undo" id="bulk-undo" hidden></div>
       <div class="form-group"><label for="bulk-text">まとめて追加　<span class="bulk-sub">Excel・Word・Googleドキュメントの表や、AIチャットの一覧をそのまま貼り付けられます</span></label>
         <textarea id="bulk-text" class="bulk-text" oninput="renderBulkPreview()" placeholder="用語1&#9;意味1&#10;用語2&#9;意味2&#10;用語3&#9;意味3&#10;&#10;「用語 | 意味」や JSON（[{&quot;term&quot;:&quot;…&quot;,&quot;def&quot;:&quot;…&quot;,&quot;cat&quot;:&quot;カテゴリ名&quot;}]）も読めます"></textarea>
       </div>
@@ -910,6 +911,11 @@ function fcFormsHtml(formCatDefault){
           <label><input type="radio" name="bulk-csep" value="semicolon"> セミコロン</label>
           <label class="bulk-custom"><input type="radio" name="bulk-csep" value="custom" aria-label="カードのあいだを自分で決める">
             <input type="text" id="bulk-csep-custom" placeholder="カスタム（空行なら \\n\\n）" oninput="bulkPickCustom('bulk-csep')"></label>
+        </fieldset>
+        <fieldset class="bulk-sep" onchange="renderBulkPreview()">
+          <legend>読み方</legend>
+          <label><input type="checkbox" id="bulk-swap"> 用語と意味を入れ替える</label>
+          <label><input type="checkbox" id="bulk-header" checked> 1行目が見出し（用語・意味など）なら飛ばす</label>
         </fieldset>
         <div class="form-group bulk-catpick"><label for="bulk-cat">カテゴリ（行で指定が無いもの）</label>
           <select id="bulk-cat" onchange="renderBulkPreview()">${FC_CATS_DEF.map(c=>`<option value="${escHtml(c.id)}"${formCatDefault===c.id?' selected':''}>${escHtml(c.name)}</option>`).join('')}</select>
@@ -932,7 +938,7 @@ function fcFormsHtml(formCatDefault){
 function openBulkForm(){
   closeAddForm();
   const f = document.getElementById('bulk-card-form');
-  if(f){ f.classList.add('open'); renderBulkPreview(); const t = document.getElementById('bulk-text'); if(t) t.focus(); }
+  if(f){ f.classList.add('open'); loadBulkPref(); renderBulkUndo(); renderBulkPreview(); const t = document.getElementById('bulk-text'); if(t) t.focus(); }
 }
 function closeBulkForm(){
   const f = document.getElementById('bulk-card-form');
@@ -1031,7 +1037,55 @@ function bulkOpts(){
   let termSep = val('bulk-tsep') || 'auto', cardSep = val('bulk-csep') || 'newline';
   if(termSep === 'custom') termSep = custom('bulk-tsep-custom');
   if(cardSep === 'custom') cardSep = custom('bulk-csep-custom') || 'newline';
-  return { termSep, cardSep };
+  const chk = id => { const e = document.getElementById(id); return !!(e && e.checked); };
+  return { termSep, cardSep, swap: chk('bulk-swap'), header: chk('bulk-header') };
+}
+// 区切りの選び方はこの端末に覚えておく（学習記録ではないので Firestore には入れない）
+const BULK_PREF_KEY = 'studydeck.bulkPref';
+function saveBulkPref(){
+  try{
+    const val = name => { const r = document.querySelector('input[name="' + name + '"]:checked'); return r ? r.value : null; };
+    localStorage.setItem(BULK_PREF_KEY, JSON.stringify({
+      tsep: val('bulk-tsep'), csep: val('bulk-csep'),
+      tcustom: (document.getElementById('bulk-tsep-custom') || {}).value || '',
+      ccustom: (document.getElementById('bulk-csep-custom') || {}).value || '',
+      swap: !!(document.getElementById('bulk-swap') || {}).checked,
+      header: !!(document.getElementById('bulk-header') || {}).checked,
+    }));
+  }catch(e){}
+}
+function loadBulkPref(){
+  let p = null;
+  try{ p = JSON.parse(localStorage.getItem(BULK_PREF_KEY) || 'null'); }catch(e){}
+  if(!p) return;
+  const setR = (name, v) => { const r = v && document.querySelector('input[name="' + name + '"][value="' + v + '"]'); if(r) r.checked = true; };
+  setR('bulk-tsep', p.tsep); setR('bulk-csep', p.csep);
+  const setV = (id, v) => { const e = document.getElementById(id); if(e && v != null) e.value = v; };
+  setV('bulk-tsep-custom', p.tcustom); setV('bulk-csep-custom', p.ccustom);
+  const setC = (id, v) => { const e = document.getElementById(id); if(e && typeof v === 'boolean') e.checked = v; };
+  setC('bulk-swap', p.swap); setC('bulk-header', p.header);
+}
+// 見出し行（「用語｜意味」「term, definition」など）か
+const BULK_HEAD_T = /^(用語|単語|英単語|語句|キーワード|term|word|front|表|問題)$/i;
+const BULK_HEAD_D = /^(意味|定義|説明|解説|訳|def|definition|meaning|back|裏|答え)$/i;
+function isBulkHeader(r){ return !!r && BULK_HEAD_T.test(String(r.term).trim()) && BULK_HEAD_D.test(String(r.def).trim()); }
+// 貼り付け → 読み方（入れ替え・見出し）まで反映した行。{rows, skippedHeader}。JSONが壊れていれば rows=null
+function bulkRows(text, opts){
+  let rows = parseBulkCards(text, opts);
+  if(rows === null) return { rows: null, skippedHeader: false };
+  let skippedHeader = false;
+  if(opts.header && rows.length && isBulkHeader(rows[0])){ rows = rows.slice(1); skippedHeader = true; }
+  if(opts.swap) rows = rows.map(r => ({ term: r.def, def: r.term, cat: r.cat }));
+  return { rows, skippedHeader };
+}
+// プレビューで外した行（用語＋意味で覚える。貼り付け直しても同じ行なら外れたまま）
+let bulkExcluded = new Set();
+const bulkKey = r => r.term + '\u0000' + r.def;
+function toggleBulkRow(i, on){
+  const r = (window._bulkPlan || [])[i];
+  if(!r) return;
+  if(on) bulkExcluded.delete(bulkKey(r)); else bulkExcluded.add(bulkKey(r));
+  renderBulkPreview();
 }
 function bulkPickCustom(name){
   const r = document.querySelector('input[name="' + name + '"][value="custom"]');
@@ -1060,19 +1114,26 @@ function renderBulkPreview(){
   if(!box) return;
   const text = (document.getElementById('bulk-text') || {}).value || '';
   const defCat = (document.getElementById('bulk-cat') || {}).value || (FC_CATS_DEF[0] || {}).id;
-  const rows = parseBulkCards(text, bulkOpts());
+  const opts = bulkOpts();
+  saveBulkPref();
+  const { rows, skippedHeader } = bulkRows(text, opts);
   const setBtn = n => { if(btn){ btn.textContent = n ? n + '枚を追加' : '追加'; btn.disabled = !n; } };
   if(rows === null){
     box.innerHTML = '<div class="bulk-pv-head">プレビュー</div><p class="bulk-pv-empty">JSONとして読み取れません。カッコや引用符の閉じ忘れを確かめてください。</p>';
     setBtn(0); return;
   }
-  const plan = bulkPlan(rows, defCat);
-  const add = plan.filter(r => !r.dup).length, dup = plan.length - add;
+  const plan = bulkPlan(rows, defCat).map(r => Object.assign(r, { off: bulkExcluded.has(bulkKey(r)) }));
+  window._bulkPlan = plan;
+  const add = plan.filter(r => !r.dup && !r.off).length;
+  const dup = plan.filter(r => r.dup).length, off = plan.filter(r => r.off && !r.dup).length;
+  const notes = [dup ? '重複 ' + dup + '枚は追加しない' : '', off ? '外した ' + off + '枚' : '', skippedHeader ? '1行目は見出しとして飛ばした' : ''].filter(Boolean);
   const MAX = 200;
-  box.innerHTML = '<div class="bulk-pv-head">プレビュー <span>' + add + '枚のカード' + (dup ? '（重複 ' + dup + '枚は追加しない）' : '') + '</span></div>' +
+  box.innerHTML = '<div class="bulk-pv-head">プレビュー <span>' + add + '枚のカード' + (notes.length ? '（' + notes.join('・') + '）' : '') + '</span></div>' +
     (plan.length
-      ? '<ol class="bulk-pv-list">' + plan.slice(0, MAX).map(r =>
-          '<li class="' + (r.dup ? 'is-dup' : '') + '"><div class="bulk-pv-term">' + escHtml(r.term) + '</div>' +
+      ? '<ol class="bulk-pv-list">' + plan.slice(0, MAX).map((r, i) =>
+          '<li class="' + (r.dup ? 'is-dup' : r.off ? 'is-off' : '') + '">' +
+          (r.dup ? '<span class="bulk-pv-chk"></span>' : '<input type="checkbox" class="bulk-pv-chk" aria-label="' + escHtml(r.term) + ' を追加する"' + (r.off ? '' : ' checked') + ' onchange="toggleBulkRow(' + i + ', this.checked)">') +
+          '<div class="bulk-pv-term">' + escHtml(r.term) + '</div>' +
           '<div class="bulk-pv-def">' + escHtml(r.def) + '</div>' +
           '<div class="bulk-pv-meta">' + escHtml(CAT_ID_TO_NAME[r.cat] || r.cat) + (r.dup ? '・<b>同じ用語があるので追加しない</b>' : '') + (r.elsewhere ? '・「' + escHtml(CAT_ID_TO_NAME[r.elsewhere] || r.elsewhere) + '」にも同じ用語があります' : '') + '</div></li>').join('') + '</ol>' +
         (plan.length > MAX ? '<p class="bulk-pv-empty">ほか ' + (plan.length - MAX) + '枚（表示は先頭' + MAX + '枚まで）</p>' : '')
@@ -1082,21 +1143,49 @@ function renderBulkPreview(){
 function submitBulkCards(){
   const text = (document.getElementById('bulk-text') || {}).value;
   const defCat = (document.getElementById('bulk-cat') || {}).value || (FC_CATS_DEF[0] || {}).id;
-  const rows = parseBulkCards(text, bulkOpts());
+  const rows = bulkRows(text, bulkOpts()).rows;
   if(rows === null){ toast('JSONとして読み取れませんでした','error'); return; }
   if(!rows.length){ toast('追加できる行がありません（区切りの選び方を確かめてください）','error'); return; }
   let added = 0, dup = 0;
   const base = Date.now();
+  const addedIds = [];
   bulkPlan(rows, defCat).forEach((r, i) => {
     if(r.dup){ dup++; return; }
+    if(bulkExcluded.has(bulkKey(r))) return;
     if(!state.customCards[r.cat]) state.customCards[r.cat] = [];
-    state.customCards[r.cat].push({id: base + '-' + i, term: r.term, def: r.def});
+    const id = base + '-' + i;
+    state.customCards[r.cat].push({id, term: r.term, def: r.def});
+    addedIds.push([r.cat, id]);
     added++;
   });
+  if(added){ lastBulkAdd = { ids: addedIds, at: Date.now() }; bulkExcluded = new Set(); const t = document.getElementById('bulk-text'); if(t) t.value = ''; }
   save();
   closeBulkForm();
   enterKey(currentKey);
-  toast(`${added}枚を追加しました` + (dup ? `（重複 ${dup}枚は追加せず）` : ''), added ? 'success' : 'error');
+  toastAction(`${added}枚を追加しました` + (dup ? `（重複 ${dup}枚は追加せず）` : ''), added ? '取り消す' : null, undoBulkAdd, added ? 'success' : 'error');
+}
+// 直前のまとめて追加を取り消す（このページを開いているあいだだけ）
+let lastBulkAdd = null;
+function undoBulkAdd(){
+  if(!lastBulkAdd) return;
+  let n = 0;
+  lastBulkAdd.ids.forEach(([cat, id]) => {
+    const arr = state.customCards[cat] || [];
+    const i = arr.findIndex(c => c.id === id);
+    if(i >= 0){ arr.splice(i, 1); n++; }
+  });
+  lastBulkAdd = null;
+  save();
+  enterKey(currentKey);
+  renderBulkUndo();
+  toast(n + '枚の追加を取り消しました');
+}
+function renderBulkUndo(){
+  const e = document.getElementById('bulk-undo');
+  if(!e) return;
+  if(!lastBulkAdd){ e.hidden = true; e.innerHTML = ''; return; }
+  e.hidden = false;
+  e.innerHTML = '前回のまとめて追加：' + lastBulkAdd.ids.length + '枚 <button type="button" class="btn btn-secondary" onclick="undoBulkAdd()">取り消す</button>';
 }
 
 // ─── カード編集・削除・追加 ─────────────────────────────────
@@ -1227,6 +1316,15 @@ function setSyncState(st){
   if(t.parentNode && t.parentNode.classList) t.parentNode.classList.toggle('is-error', st==='error');   // スマホでは同期済みの文字を省き、エラーだけ文字で出す
 }
 let _tt;
+// 操作ボタンつきの通知（押せるよう少し長く出す）
+function toastAction(msg, label, fn, type='success'){
+  if(!label){ toast(msg, type); return; }
+  const e=document.getElementById('toast');
+  window._toastFn = fn;
+  e.innerHTML = escHtml(msg) + ' <button type="button" class="toast-act" onclick="window._toastFn&&window._toastFn();document.getElementById(\'toast\').className=\'toast\'">' + escHtml(label) + '</button>';
+  e.className='toast show has-action '+type;
+  clearTimeout(_tt); _tt=setTimeout(()=>{e.className='toast';},7000);
+}
 function toast(msg, type='success'){
   const e=document.getElementById('toast');
   e.innerHTML=msg; e.className='toast show '+type;

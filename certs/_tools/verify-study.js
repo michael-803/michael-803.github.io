@@ -284,6 +284,23 @@ async function main(){
           document.getElementById('bulk-cat').value = 'cat_theory'; submitBulkCards();`);
   ok('組み込み・貼り付け内の重複を除いて2枚だけ追加', R(ctx, `buildCards().length`) === before + 2);
   ok('独自カードIDが重ならない', R(ctx, `(a=>new Set(a.map(c=>c.id)).size===a.length)(state.customCards.cat_theory)`));
+  // 読み方・外す・取り消す（2026-12-22）
+  const h1 = R(ctx, `bulkRows('用語\\t意味\\nMTBF\\t平均故障間隔', {termSep:'auto', header:true})`);
+  ok('1行目の見出し（用語・意味）を飛ばす', h1.skippedHeader === true && h1.rows.length === 1 && h1.rows[0].term === 'MTBF');
+  const h2 = R(ctx, `bulkRows('用語\\t意味\\nMTBF\\t平均故障間隔', {termSep:'auto', header:false})`);
+  ok('見出しを飛ばさない設定なら2枚', h2.rows.length === 2);
+  ok('見出しらしくない1行目は飛ばさない', R(ctx, `bulkRows('MTBF\\t平均故障間隔', {termSep:'auto', header:true}).rows.length`) === 1);
+  const sw = R(ctx, `bulkRows('平均故障間隔\\tMTBF', {termSep:'tab', swap:true})`);
+  ok('用語と意味を入れ替える', sw.rows[0].term === 'MTBF' && sw.rows[0].def === '平均故障間隔');
+  const n0 = R(ctx, `buildCards().length`);
+  R(ctx, `bulkExcluded = new Set(['外す用語\\u0000意味2']);
+          document.getElementById('bulk-text').value = '残す用語 | 意味1\\n外す用語 | 意味2';
+          document.getElementById('bulk-cat').value = 'cat_theory'; submitBulkCards();`);
+  ok('プレビューで外した行は追加しない', R(ctx, `buildCards().length`) === n0 + 1 && R(ctx, `buildCards().some(c => c.term === '残す用語') && !buildCards().some(c => c.term === '外す用語')`));
+  ok('追加のあと貼り付け欄を空にする', R(ctx, `document.getElementById('bulk-text').value`) === '');
+  R(ctx, `undoBulkAdd()`);
+  ok('直前のまとめて追加を取り消せる', R(ctx, `buildCards().length`) === n0 && R(ctx, `!buildCards().some(c => c.term === '残す用語')`));
+  ok('取り消しは1回だけ（2回目は何もしない）', (R(ctx, `undoBulkAdd()`), R(ctx, `buildCards().length`)) === n0);
 
   /* ---------- 6. 他資格への影響 ---------- */
   section('他資格（今日の学習を読み込まない）');

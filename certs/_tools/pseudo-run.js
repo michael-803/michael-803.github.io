@@ -55,6 +55,8 @@ function expr(s){
   t = t.replace(/＋/g, '+').replace(/[－−]/g, '-').replace(/×/g, '*')
        .replace(/≦/g, '<=').replace(/≧/g, '>=').replace(/≠/g, '!=').replace(/＝/g, '==')
        .replace(/＜/g, '<').replace(/＞/g, '>');
+  // ビット演算（IPA の擬似言語の記号）：∧ 論理積・∨ 論理和・⊕ 排他的論理和。<< >> は論理シフト（2026-12-22）
+  t = t.replace(/∧/g, '&').replace(/∨/g, '|').replace(/⊕/g, '^').replace(/>>/g, '>>>');
   t = t.replace(/\bmod\b/g, '%').replace(/\band\b/g, '&&').replace(/\bor\b/g, '||').replace(/\bnot\b/g, '!');
   // 2次元の添字 a[i, j] → a[i][j]
   t = t.replace(/\[([^\[\],]+),\s*([^\[\]]+)\]/g, '[$1][$2]');

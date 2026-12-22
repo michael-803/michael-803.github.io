@@ -107,6 +107,22 @@ const SPEC = {fe: {
   P068: {manual: '情報セキュリティの事例問題（コードなし）'},
   P069: {manual: '情報セキュリティの事例問題（コードなし）'},
   P070: {manual: '情報セキュリティの事例問題（コードなし）'},
+  // 2026-12-22 追加
+  P071: {value: p => '{' + fmt(p, p.call('partition', A(p, 5, 8, 2, 9, 1, 6, 4))) + '}'},
+  P072: {value: p => { p.main(); [3, 9, 5, 12, 7].forEach(x => p.call('add', x)); return '{' + fmt(p, p.get('heap')) + '}'; }},
+  P073: {value: p => printed(p, 'visit', 1).split('/').join(', ')},
+  P074: {value: p => printed(p, 'bfs', 1).split('/').join(', ')},
+  P075: {fill: [[p => p.call('countPrimes', 30), 10], [p => p.call('countPrimes', 10), 4], [p => p.call('countPrimes', 50), 15], [p => p.call('countPrimes', 2), 1]]},
+  P076: {fill: [[p => p.call('ways', 6), 13], [p => p.call('ways', 3), 3], [p => p.call('ways', 4), 5], [p => p.call('ways', 10), 89]]},
+  P077: {value: p => printed(p, 'order', 1).split('/').join(', ')},
+  P078: {fill: [[p => p.call('countBits', 45), 4], [p => p.call('countBits', 255), 8], [p => p.call('countBits', 0), 0], [p => p.call('countBits', 16), 1]]},
+  // 同じプログラムで続けて外す（大域の状態は引き継がれる）：途中・先頭・末尾
+  P079: {fill: [[p => { p.main(); p.call('remove', 'C'); return fmt(p, p.get('next')) + '/' + p.get('head'); }, '2, 4, 4, 0/1'],
+                [p => { p.call('remove', 'A'); return fmt(p, p.get('next')) + '/' + p.get('head'); }, '2, 4, 4, 0/2'],
+                [p => { p.call('remove', 'D'); return fmt(p, p.get('next')) + '/' + p.get('head'); }, '2, 0, 4, 0/2']]},
+  P080: {value: p => p.call('countWords', A(p, ' ', 'a', 'b', ' ', ' ', 'c', ' ', 'd', 'e', 'f'))},
+  P081: {value: p => p.call('cell', A(p, A(p, 1, 2), A(p, 3, 4)), A(p, A(p, 5, 6), A(p, 7, 8)), 2, 1)},
+  P082: {value: p => p.call('fib', 5), count: ['fib', [5], '回・']},
 }}[rel] || {};
 
 let ok = 0, ng = 0, manual = 0;

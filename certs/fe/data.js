@@ -1533,6 +1533,11 @@ const FIG_LOGINLOG = `<div role="img" aria-label="Webサイトのログイン失
   </table>
 </div>`;
 
+// 2026-12-22 追加：科目B アルゴリズム（ソート・ヒープ・グラフ・木・ビット演算 など）
+const FIG_GRAPH = `<svg viewBox="0 0 320 170" width="320" role="img" aria-label="5つの頂点のグラフ。1と2、1と3、2と4、3と4、3と5が辺で結ばれている"><g stroke="currentColor" stroke-width="1.6" opacity=".7"><line x1="60" y1="85" x2="160" y2="35"/><line x1="60" y1="85" x2="160" y2="135"/><line x1="160" y1="35" x2="260" y2="35"/><line x1="160" y1="135" x2="260" y2="35"/><line x1="160" y1="135" x2="260" y2="135"/></g><g font-size="15" text-anchor="middle" fill="currentColor"><circle cx="60" cy="85" r="17" fill="var(--bg2, #fff)" stroke="currentColor" stroke-width="1.6"/><text x="60" y="90">1</text><circle cx="160" cy="35" r="17" fill="var(--bg2, #fff)" stroke="currentColor" stroke-width="1.6"/><text x="160" y="40">2</text><circle cx="160" cy="135" r="17" fill="var(--bg2, #fff)" stroke="currentColor" stroke-width="1.6"/><text x="160" y="140">3</text><circle cx="260" cy="35" r="17" fill="var(--bg2, #fff)" stroke="currentColor" stroke-width="1.6"/><text x="260" y="40">4</text><circle cx="260" cy="135" r="17" fill="var(--bg2, #fff)" stroke="currentColor" stroke-width="1.6"/><text x="260" y="140">5</text></g></svg>`;
+
+const FIG_TREE6 = `<div role="img" aria-label="根がA。Aの左の子がB、右の子がC。Bの左の子がD、右の子がE。Cの左の子がF" style="text-align:left;display:inline-block"><div style="font-size:13px;margin-bottom:6px">2分木を表す配列（0 は子が無い）</div><table style="border-collapse:collapse;font-size:13px;white-space:nowrap"><tr><th style="padding:4px 10px;border:1px solid currentColor;font-weight:normal;opacity:.75">要素番号</th><th style="padding:4px 10px;border:1px solid currentColor;font-weight:normal;opacity:.75">val</th><th style="padding:4px 10px;border:1px solid currentColor;font-weight:normal;opacity:.75">left</th><th style="padding:4px 10px;border:1px solid currentColor;font-weight:normal;opacity:.75">right</th></tr><tr><td style="padding:4px 10px;border:1px solid currentColor">1</td><td style="padding:4px 10px;border:1px solid currentColor">A</td><td style="padding:4px 10px;border:1px solid currentColor">2</td><td style="padding:4px 10px;border:1px solid currentColor">3</td></tr><tr><td style="padding:4px 10px;border:1px solid currentColor">2</td><td style="padding:4px 10px;border:1px solid currentColor">B</td><td style="padding:4px 10px;border:1px solid currentColor">4</td><td style="padding:4px 10px;border:1px solid currentColor">5</td></tr><tr><td style="padding:4px 10px;border:1px solid currentColor">3</td><td style="padding:4px 10px;border:1px solid currentColor">C</td><td style="padding:4px 10px;border:1px solid currentColor">6</td><td style="padding:4px 10px;border:1px solid currentColor">0</td></tr><tr><td style="padding:4px 10px;border:1px solid currentColor">4</td><td style="padding:4px 10px;border:1px solid currentColor">D</td><td style="padding:4px 10px;border:1px solid currentColor">0</td><td style="padding:4px 10px;border:1px solid currentColor">0</td></tr><tr><td style="padding:4px 10px;border:1px solid currentColor">5</td><td style="padding:4px 10px;border:1px solid currentColor">E</td><td style="padding:4px 10px;border:1px solid currentColor">0</td><td style="padding:4px 10px;border:1px solid currentColor">0</td></tr><tr><td style="padding:4px 10px;border:1px solid currentColor">6</td><td style="padding:4px 10px;border:1px solid currentColor">F</td><td style="padding:4px 10px;border:1px solid currentColor">0</td><td style="padding:4px 10px;border:1px solid currentColor">0</td></tr></table></div>`;
+
 const PSEUDO_Q = [
 {id:'P001',c:'algo',d:1,
  q:'次のプログラムを実行すると、変数 a と変数 b の値をこの順にコンマ区切りで出力する。出力される内容はどれか。',
@@ -1981,6 +1986,88 @@ const PSEUDO_Q = [
  o:['不審なメールや、開いてしまった添付は、すぐに窓口へ報告する','不審なメールは、誰にも知らせずに自分で削除して終える','添付ファイルを開いたことは、叱られないよう黙っておく','不審なメールを、同じ部署の全員に転送して注意を促す'],a:0,
  e:'標的型メールは同じ組織の複数の人に送られることが多く、1人の報告で組織全体の被害を防げます。開いてしまった場合も、早く報告するほど被害を小さくできます。「不審なメールは、誰にも知らせずに自分で削除して終える」は、他の人に届いた同じメールへの対応が遅れます。「添付ファイルを開いたことは、叱られないよう黙っておく」は感染に気付くのが遅れ、被害が広がります。「不審なメールを、同じ部署の全員に転送して注意を促す」は危険な添付ファイルそのものを社内に広めてしまいます。'},
 
+{id:'P071',c:'algo',d:3,
+ q:'次の関数 partition は、配列 data の最後の要素を基準値として、基準値より小さい要素を前に集め、最後に基準値をその直後へ移す（クイックソートの分割）。partition({5, 8, 2, 9, 1, 6, 4}) の戻り値はどれか。',
+ note:'ここで、配列の要素番号は 1 から始まる。',
+ code:'○整数型の配列: partition(整数型の配列: data)\n  整数型: pivot ← data[dataの要素数]\n  整数型: i ← 0\n  整数型: j, tmp\n  for (j を 1 から dataの要素数 － 1 まで 1 ずつ増やす)\n    if (data[j] ＜ pivot)\n      i ← i ＋ 1\n      tmp ← data[i]\n      data[i] ← data[j]\n      data[j] ← tmp\n    endif\n  endfor\n  tmp ← data[i ＋ 1]\n  data[i ＋ 1] ← data[dataの要素数]\n  data[dataの要素数] ← tmp\n  return data',
+ o:['{2, 1, 5, 9, 8, 6, 4}','{1, 2, 4, 5, 6, 8, 9}','{2, 1, 4, 9, 8, 6, 5}','{1, 2, 4, 9, 8, 6, 5}'],a:2,
+ e:'基準値は最後の 4 です。j を進めながら 4 より小さい要素を見つけるたびに i を1つ進めて data[i] と入れ替えます。2（j ＝ 3）で i ＝ 1 となり 5 と入れ替えて {2, 8, 5, 9, 1, 6, 4}、1（j ＝ 5）で i ＝ 2 となり 8 と入れ替えて {2, 1, 5, 9, 8, 6, 4} です。最後に data[3] と基準値を入れ替えて {2, 1, 4, 9, 8, 6, 5} になります。「{1, 2, 4, 5, 6, 8, 9}」は分割を1回しただけなのに、全体が整列されると考えたものです。「{2, 1, 5, 9, 8, 6, 4}」は最後の基準値の入替えを実行し忘れたものです。「{1, 2, 4, 9, 8, 6, 5}」は基準値より前の部分まで整列されると考えたもので、分割では前の部分の並びはそのままです。'},
+
+{id:'P072',c:'algo',d:3,
+ q:'次の手続 add は、配列 heap を、親の値が子の値以上になるヒープ（親は要素番号 k ÷ 2 の商、子は 2k と 2k ＋ 1）として保ちながら、値 x を追加する。空の heap に add(3)、add(9)、add(5)、add(12)、add(7) の順に呼び出した後の heap の内容はどれか。',
+ note:'ここで、配列の要素番号は 1 から始まる。なお、and は左側の条件が偽のとき、右側の条件を評価しない。',
+ code:'大域: 整数型の配列: heap ← {}\n\n○add(整数型: x)\n  整数型: k, p, tmp\n  heapの末尾 に x を追加する\n  k ← heapの要素数\n  p ← k ÷ 2 の商\n  while (k ＞ 1 and heap[p] ＜ heap[k])\n    tmp ← heap[p]\n    heap[p] ← heap[k]\n    heap[k] ← tmp\n    k ← p\n    p ← k ÷ 2 の商\n  endwhile',
+ o:['{12, 9, 7, 5, 3}','{12, 9, 5, 3, 7}','{3, 9, 5, 12, 7}','{9, 12, 5, 3, 7}'],a:1,
+ e:'追加した値を末尾に置き、親より大きい間は親と入れ替えて上へ移します。3 → {3}、9 は親 3 より大きいので入れ替えて {9, 3}、5 は親 9 より小さいので {9, 3, 5}、12 は親 3、さらに親 9 と入れ替わって {12, 9, 5, 3}、7 は親 9 より小さいのでそのまま {12, 9, 5, 3, 7} です。「{12, 9, 7, 5, 3}」はヒープを降順に整列された配列と取り違えたもので、ヒープは親子の大小しか決めません。「{3, 9, 5, 12, 7}」は入替えを一度もしない、追加した順のままです。「{9, 12, 5, 3, 7}」は 12 を親 3 と入れ替えた後、さらに親 9 と比べる2回目の入替えを忘れたものです。'},
+
+{id:'P073',c:'algo',d:2,fig:FIG_GRAPH,
+ q:'次の手続 visit は、図のグラフを表す二次元配列 adj（頂点 i と j が辺で結ばれていれば adj[i, j] ＝ 1）を使い、まだ訪れていない隣の頂点を番号の小さい順に再帰的に訪れて、訪れた頂点の番号を出力する。visit(1) を呼び出したとき、出力される番号を出力順に並べたものはどれか。',
+ note:'ここで、配列の要素番号は 1 から始まる。二次元配列の要素番号は、行番号、列番号の順に指定する。',
+ code:'大域: 整数型の二次元配列: adj ← {{0, 1, 1, 0, 0}, {1, 0, 0, 1, 0}, {1, 0, 0, 1, 1}, {0, 1, 1, 0, 0}, {0, 0, 1, 0, 0}}\n大域: 論理型の配列: visited ← {false, false, false, false, false}\n\n○visit(整数型: v)\n  整数型: w\n  visited[v] ← true\n  vの値 を出力する\n  for (w を 1 から 5 まで 1 ずつ増やす)\n    if (adj[v, w] ＝ 1 and visited[w] ＝ false)\n      visit(w)\n    endif\n  endfor',
+ o:['1, 2, 4, 5, 3','1, 2, 3, 4, 5','1, 3, 5, 4, 2','1, 2, 4, 3, 5'],a:3,
+ e:'これは深さ優先探索です。1 を出力し、隣の 2 へ進んで出力、2 の隣で未訪問の 4 へ進んで出力、4 の隣で未訪問の 3 へ進んで出力、3 の隣で未訪問の 5 へ進んで出力します。順に 1, 2, 4, 3, 5 です。「1, 2, 3, 4, 5」は近い頂点から順に広げる幅優先探索の順です。「1, 3, 5, 4, 2」は番号の大きい隣から訪れた場合の順です。「1, 2, 4, 5, 3」は 4 と 5 が辺で結ばれていると読み違えたもので、5 は 3 としか結ばれていません。'},
+
+{id:'P074',c:'algo',d:2,fig:FIG_GRAPH,
+ q:'次の手続 bfs は、図のグラフを表す二次元配列 adj を使い、配列 queue を待ち行列として、頂点 s から近い順に頂点を訪れて番号を出力する。bfs(1) を呼び出したとき、出力される番号を出力順に並べたものはどれか。',
+ note:'ここで、配列の要素番号は 1 から始まる。なお、and は左側の条件が偽のとき、右側の条件を評価しない。二次元配列の要素番号は、行番号、列番号の順に指定する。',
+ code:'大域: 整数型の二次元配列: adj ← {{0, 1, 1, 0, 0}, {1, 0, 0, 1, 0}, {1, 0, 0, 1, 1}, {0, 1, 1, 0, 0}, {0, 0, 1, 0, 0}}\n\n○bfs(整数型: s)\n  整数型の配列: queue ← {s}\n  論理型の配列: seen ← {false, false, false, false, false}\n  整数型: head ← 1\n  整数型: v, w\n  seen[s] ← true\n  while (head ≦ queueの要素数)\n    v ← queue[head]\n    head ← head ＋ 1\n    vの値 を出力する\n    for (w を 1 から 5 まで 1 ずつ増やす)\n      if (adj[v, w] ＝ 1 and seen[w] ＝ false)\n        seen[w] ← true\n        queueの末尾 に w を追加する\n      endif\n    endfor\n  endwhile',
+ o:['1, 2, 3, 4, 5','1, 2, 4, 3, 5','1, 2, 3, 5, 4','1, 3, 2, 5, 4'],a:0,
+ e:'待ち行列は先に入れたものから取り出します。1 を取り出して出力し、隣の 2、3 を入れます。2 を取り出して出力し、隣で未登録の 4 を入れます。3 を取り出して出力し、隣で未登録の 5 を入れます。続けて 4、5 を出力するので、1, 2, 3, 4, 5 です。「1, 2, 4, 3, 5」は1つの道を奥まで進む深さ優先探索の順です。「1, 2, 3, 5, 4」は 3 の隣を先に入れると考えたもので、4 は 2 を取り出したときに先に入ります。「1, 3, 2, 5, 4」は隣の頂点を番号の大きい順に入れた場合の順です。'},
+
+{id:'P075',c:'algo',d:2,
+ q:'次のプログラム中の [ a ] に入れる正しい答えはどれか。関数 countPrimes は、エラトステネスのふるいで、1 以上 n 以下の素数の個数を返す。素数を見つけたら、その倍数を素数でないと印を付けていく。countPrimes(30) は 10 を返す。',
+ note:'ここで、配列の要素番号は 1 から始まる。',
+ code:'○整数型: countPrimes(整数型: n)\n  論理型の配列: isP ← {}\n  整数型: i, j\n  整数型: cnt ← 0\n  for (i を 1 から n まで 1 ずつ増やす)\n    isPの末尾 に true を追加する\n  endfor\n  isP[1] ← false\n  for (i を 2 から n まで 1 ずつ増やす)\n    if (isP[i] ＝ true)\n      cnt ← cnt ＋ 1\n      j ← i × i\n      while (j ≦ n)\n        isP[j] ← false\n        j ← j ＋ [[a]]\n      endwhile\n    endif\n  endfor\n  return cnt',
+ o:['2','1','i','j'],a:2,
+ e:'素数 i の倍数に印を付けるので、j は i ずつ増やします。i × i から始めるのは、それより小さい倍数はもっと小さい素数の倍数として印が付いているためです。「1」は i × i 以降のすべての数に印を付けてしまい、その先の素数を数えられません。「2」は偶数の倍数だけを飛ばす書き方で、3 のふるいで 9, 11, 13, … と奇数に印が付き、素数の 11 や 13 まで消えてしまいます。「j」は 9, 18, 36, … と倍々に進むので、15 や 21 などに印が付かず、素数でない数まで数えます。'},
+
+{id:'P076',c:'algo',d:2,
+ q:'次のプログラム中の [ a ] に入れる正しい答えはどれか。関数 ways は、1 段または 2 段ずつ上れる階段の n 段目（n ≧ 2）までの上り方の数を返す。1 段目までは1通り、2 段目までは2通りであり、ways(6) は 13 を返す。',
+ note:'ここで、配列の要素番号は 1 から始まる。',
+ code:'○整数型: ways(整数型: n)\n  整数型の配列: dp ← {1, 2}\n  整数型: i\n  for (i を 3 から n まで 1 ずつ増やす)\n    dpの末尾 に [[a]] を追加する\n  endfor\n  return dp[n]',
+ o:['dp[i － 2] ＋ dp[i － 2]','dp[i － 1] × dp[i － 2]','dp[i － 1] ＋ dp[i － 1]','dp[i － 1] ＋ dp[i － 2]'],a:3,
+ e:'i 段目へは、i － 1 段目から1段上るか、i － 2 段目から2段上るかのどちらかで着きます。そのため上り方の数は dp[i － 1] ＋ dp[i － 2] で、1, 2, 3, 5, 8, 13 と進みます。前の結果を表に残して使う動的計画法の考え方です。「dp[i － 1] × dp[i － 2]」は場合の数を足すべきところを掛けており、1, 2, 2, 4, 8, 32 と進みます。「dp[i － 1] ＋ dp[i － 1]」は1段上る場合を2回数えており、1, 2, 4, 8, … と倍々になります。「dp[i － 2] ＋ dp[i － 2]」は2段上る場合を2回数えており、3 段目が 2 になって合いません。'},
+
+{id:'P077',c:'algo',d:2,fig:FIG_TREE6,
+ q:'次の手続 order は、図の配列 val・left・right で表した2分木を、左の部分木 → 自分 → 右の部分木 の順にたどって val を出力する。order(1) を呼び出したとき、出力される文字を出力順に並べたものはどれか。',
+ note:'ここで、配列の要素番号は 1 から始まる。',
+ code:'大域: 文字型の配列: val ← {"A", "B", "C", "D", "E", "F"}\n大域: 整数型の配列: left ← {2, 4, 6, 0, 0, 0}\n大域: 整数型の配列: right ← {3, 5, 0, 0, 0, 0}\n\n○order(整数型: p)\n  if (p ＝ 0)\n    return\n  endif\n  order(left[p])\n  val[p] を出力する\n  order(right[p])',
+ o:['A, B, D, E, C, F','D, B, E, A, F, C','D, E, B, F, C, A','A, B, C, D, E, F'],a:1,
+ e:'自分を出力する前に左の部分木をすべて出力する、中間順（間順）のなぞりです。A から左へ B、さらに左へ D と進み、D を出力、B に戻って B、右の E、根の A、続いて右の C の部分木で左の F、C の順です。「A, B, D, E, C, F」は自分を先に出力する先行順（前順）です。「D, E, B, F, C, A」は自分を最後に出力する後行順（後順）です。「A, B, C, D, E, F」は根から深さの順に横へ並べた順で、配列の並びそのものです。'},
+
+{id:'P078',c:'algo',d:2,
+ q:'次のプログラム中の [ a ] に入れる正しい答えはどれか。関数 countBits は、0 以上の整数 x を2進数で表したときの 1 のビットの個数を返す。例えば countBits(45) は、45 が2進数で 101101 なので 4 を返す。',
+ note:'ここで、∧ はビットごとの論理積、∨ はビットごとの論理和、x >> 1 は x を右に1ビット論理シフトした値を表す。',
+ code:'○整数型: countBits(整数型: x)\n  整数型: c ← 0\n  while (x ≠ 0)\n    c ← c ＋ ([[a]])\n    x ← x >> 1\n  endwhile\n  return c',
+ o:['x ∧ 1','x ∨ 1','x mod 10','1'],a:0,
+ e:'「x ∧ 1」は最下位ビットだけを取り出すので、最下位が 1 なら 1、0 なら 0 を数えられます。そのあと右へ1ビットずらして次のビットを調べます。「x ∨ 1」は最下位ビットを必ず 1 にした値で、x そのものに近い大きな数を足してしまいます。「x mod 10」は10進数の一の位で、2進数のビットとは関係ありません。「1」は 0 のビットも 1 と数えるので、ビットの桁数（45 なら 6）を返します。'},
+
+{id:'P079',c:'algo',d:2,
+ q:'次のプログラム中の [ a ] に入れる正しい答えはどれか。配列 data と next で単方向リストを表し、head は先頭の要素番号、next の 0 はリストの終わりを表す。手続 remove は、値が target の要素をリストから外す。',
+ note:'ここで、配列の要素番号は 1 から始まる。',
+ code:'大域: 文字列型の配列: data ← {"A", "B", "C", "D"}\n大域: 整数型の配列: next ← {2, 3, 4, 0}\n大域: 整数型: head ← 1\n\n○remove(文字列型: target)\n  整数型: prev ← 0\n  整数型: cur ← head\n  while (cur ≠ 0)\n    if (data[cur] ＝ target)\n      if (prev ＝ 0)\n        head ← next[cur]\n      else\n        [[a]]\n      endif\n      return\n    endif\n    prev ← cur\n    cur ← next[cur]\n  endwhile',
+ o:['next[prev] ← cur','next[cur] ← next[prev]','next[prev] ← next[cur]','prev ← next[cur]'],a:2,
+ e:'外す要素 cur の1つ前の要素 prev が、cur の次の要素を指すように付け替えれば、cur はたどられなくなります。「next[cur] ← next[prev]」は外す要素の側を書き換えており、前の要素は cur を指したままです。「next[prev] ← cur」は前の要素が cur を指すという、元と同じ状態を書いているだけです。「prev ← next[cur]」は作業用の変数を変えるだけで、リストのつながりは変わりません。'},
+
+{id:'P080',c:'algo',d:1,
+ q:'次の関数 countWords は、文字型の配列 s の中で、空白で区切られた語の数を返す。countWords({" ", "a", "b", " ", " ", "c", " ", "d", "e", "f"}) の戻り値はどれか。',
+ note:'ここで、配列の要素番号は 1 から始まる。',
+ code:'○整数型: countWords(文字型の配列: s)\n  整数型: cnt ← 0\n  整数型: i\n  論理型: inWord ← false\n  for (i を 1 から sの要素数 まで 1 ずつ増やす)\n    if (s[i] ≠ " " and inWord ＝ false)\n      cnt ← cnt ＋ 1\n      inWord ← true\n    elseif (s[i] ＝ " ")\n      inWord ← false\n    endif\n  endfor\n  return cnt',
+ o:['4','3','5','6'],a:1,
+ e:'空白でない文字が、語の外（inWord が false）で現れたときだけ語の始まりとして数えます。ab、c、def の3語なので 3 です。続いた空白は inWord を false にするだけで、数には影響しません。「4」は空白の個数です。「5」は空白で区切られた部分の数を「空白の数 ＋ 1」と考えたもので、先頭の空白や続いた空白があると合いません。「6」は空白でない文字の個数です。'},
+
+{id:'P081',c:'algo',d:1,
+ q:'次の関数 cell は、行列の積 a × b の r 行 c 列の要素を求める。a ＝ {{1, 2}, {3, 4}}、b ＝ {{5, 6}, {7, 8}} のとき、cell(a, b, 2, 1) の戻り値はどれか。',
+ note:'ここで、配列の要素番号は 1 から始まる。二次元配列の要素番号は、行番号、列番号の順に指定する。b の要素数は b の行数とする。',
+ code:'○整数型: cell(整数型の二次元配列: a, 整数型の二次元配列: b, 整数型: r, 整数型: c)\n  整数型: k\n  整数型: s ← 0\n  for (k を 1 から bの要素数 まで 1 ずつ増やす)\n    s ← s ＋ a[r, k] × b[k, c]\n  endfor\n  return s',
+ o:['50','19','39','43'],a:3,
+ e:'a の2行目 (3, 4) と b の1列目 (5, 7) の、対応する要素の積の和です。3 × 5 ＋ 4 × 7 ＝ 15 ＋ 28 ＝ 43 です。「19」は a の1行目 (1, 2) を使った 1 × 5 ＋ 2 × 7 で、r を取り違えています。「39」は b の1列目ではなく1行目 (5, 6) を使った 3 × 5 ＋ 4 × 6 で、b[k, c] の添字の順を逆に読んでいます。「50」は b の2列目 (6, 8) を使った 3 × 6 ＋ 4 × 8 で、c を取り違えています。'},
+
+{id:'P082',c:'algo',d:3,
+ q:'次の関数 fib は、フィボナッチ数を再帰的に求める。fib(5) を呼び出したとき、関数 fib が呼び出される回数（最初の呼出しを含む）と戻り値の組合せはどれか。',
+ code:'○整数型: fib(整数型: n)\n  if (n ≦ 2)\n    return 1\n  endif\n  return fib(n － 1) ＋ fib(n － 2)',
+ o:['5回・5','15回・8','9回・5','8回・5'],a:2,
+ e:'fib(5) は fib(4) と fib(3) を、fib(4) は fib(3) と fib(2) を呼び…と枝分かれします。呼出しは fib(5) が1回、fib(4) が1回、fib(3) が2回、fib(2) が3回、fib(1) が2回で、合計 9 回です。戻り値は 5 です。同じ値を何度も計算し直すため、n が大きくなると呼出し回数は急に増えます。「15回・8」は fib(6) の場合の回数と値で、n を1つ多く数えています。「5回・5」は n から 1 まで1回ずつ呼ぶと考えたもので、2つに枝分かれすることを見落としています。「8回・5」は最初の fib(5) の呼出しを数え忘れたものです。'},
 ];
 
 // ─── チートシート ──────────────────────────────────────────

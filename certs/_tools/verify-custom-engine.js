@@ -576,7 +576,7 @@ function staticTests(){
   eq('カテゴリ表の件数', vm.runInContext('Object.keys(CAT_ID_TO_NAME).length', ctx), 12);
   eq('FC_CATS（表示名の配列）が SAMPLE と一致',
      vm.runInContext('FC_CATS.length === Object.keys(SAMPLE).length', ctx), true);
-  eq('組み込みカード331枚', vm.runInContext('buildCards().length', ctx), 331);
+  eq('組み込みカード384枚', vm.runInContext('buildCards().length', ctx), 384);
   eq('すべて組み込みカード', vm.runInContext('buildCards().every(c=>c.builtin===true)', ctx), true);
   eq('科目A 142問', vm.runInContext('QQ.length', ctx), 142);
   eq('シナリオ 57問', vm.runInContext('SCENARIO_Q.length', ctx), 57);

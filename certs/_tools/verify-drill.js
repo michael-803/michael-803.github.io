@@ -203,6 +203,25 @@ const expect = {
     if(g.lv === 2) return r2(p.which === 'SPI' ? p.ev / p.pv : p.ev / p.ac, 2);
     if(g.lv === 3) return r2(p.bac * p.ac / p.ev, 1);
     return p.kind === 0 ? r2(p.bac - p.bac * p.ac / p.ev, 1) : r2(p.months * p.pv / p.ev, 1); },
+  // 2026-12-22 追加：命令ごとに完了時刻を数える／組を数える／時間を分で数え上げる（生成器と別の解き方）
+  pipeline(g){ const p = g.p;
+    const finish = (k, n) => { let last = 0; for(let i = 0; i < n; i++) last = i + k; return last; };   // i番目の命令は i クロック目に入り k 段後に終わる
+    if(g.lv === 1) return finish(p.k, p.n);
+    if(g.lv === 2) return r2(finish(p.k, p.n) * p.t, 1);
+    if(g.lv === 3){ const serial = 100 - p.f, par = p.f / p.c; return r2(100 / (serial + par), 2); }
+    let stall = 0; for(let i = 0; i < p.m; i++) stall += p.st; return finish(p.k, p.n) + stall; },
+  estimate(g){ const p = g.p;
+    const pairs = n => { let c = 0; for(let i = 0; i < n; i++) for(let j = i + 1; j < n; j++) c++; return c; };
+    const pert = t => (t[0] + t[1] * 4 + t[2]) / 6;
+    if(g.lv === 1) return pairs(p.n);
+    if(g.lv === 2) return r2(pert([p.o, p.m, p.pe]), 1);
+    if(g.lv === 3) return pairs(p.b) - pairs(p.a);
+    return r2(p.ts.map(pert).reduce((x, y) => x + y, 0), 1); },
+  sla(g){ const p = g.p, month = 30 * 1440;
+    if(g.lv === 1){ const m = p.days * 1440; return r2(m - m * p.a / 100, 1); }
+    if(g.lv === 2) return r2(100 - p.d / month * 100, 2);
+    if(g.lv === 3){ const mins = p.days * p.h * 60; return r2(mins - mins * p.a / 100, 1); }
+    const up = month * (p.a1 / 100) * (p.a2 / 100); return r2(month - up, 1); },
   effort(g){ const p = g.p;
     if(g.lv === 1) return r2(p.n * p.m / p.n2, 1);
     if(g.lv === 2) return r2(p.ks / p.pr / p.ppl, 1);
@@ -239,7 +258,7 @@ const expect = {
 };
 
 console.log(`計算タブ：${D.themes.length}テーマ × ${D.levels.length}レベル × ${N}回`);
-if(D.themes.length < 29) bad('テーマが29に足りない');
+if(D.themes.length < 32) bad('テーマが32に足りない');
 const ids = new Set();
 for(const th of D.themes){
   if(ids.has(th.id)) bad('テーマidが重複: ' + th.id); ids.add(th.id);

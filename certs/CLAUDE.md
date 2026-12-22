@@ -27,7 +27,7 @@ michael-803.github.io/
       engine-pseudo.js  FE/AP 科目B（擬似言語）
       engine-calc.js    計算ドリル（数値を毎回引き直す生成器。features.calc）
       engine-study.js   今日の学習：間隔反復・弱点討伐・ミックス・クエスト（features.study）
-      drill-gens.js engine-drill.js  計算タブ：数字を入力して答える・29テーマ×4段階（features.drill）
+      drill-gens.js engine-drill.js  計算タブ：数字を入力して答える・32テーマ×4段階（features.drill）
       mock.js mock.css  模試（タイマー・組み立て・採点・履歴・誤答プール）
       boot.js           ブートと保存項目の定義（PERSIST_DEFAULTS が唯一の定義箇所）
       safe-store.js     Firestore 保存（3層防御）

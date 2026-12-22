@@ -875,3 +875,7 @@ html.standalone .app{padding-bottom:env(safe-area-inset-bottom);}
   .quiz-explain{scroll-margin-top:30vh;}
   .quiz-session{scroll-margin-top:66px;}
 }
+
+/* 弱点診断：そのカテゴリだけを練習するボタン（2026-12-22） */
+.weak-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.weak-acts .btn{font-size:12.5px;padding:6px 12px}

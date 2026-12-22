@@ -590,6 +590,10 @@ function staticTests(){
   let emptyErr = null;
   try{ vm.runInContext("launchQuizSession([], {catId:'all', mode:'normal'}); launchScenarioSession([], {catId:'all', mode:'normal'});", ctx); }catch(e){ emptyErr = e; }
   ok('0件の出題を始めても止まらない（四択・シナリオ）', !emptyErr, emptyErr && emptyErr.message);
+
+  // 弱点診断の「〇〇で練習」ボタン：問題がある形式だけ出す（2026-12-22）
+  eq('弱点診断：データベースは単語帳・科目A・シナリオで練習できる', vm.runInContext("weakPracticeKinds('cat_db').filter(k=>k!=='pseudo')", ctx), ['fc','quiz','scenario']);
+  ok('弱点診断：練習ボタンの HTML が作られる', /weakPractice\('quiz','cat_db'\)/.test(vm.runInContext("weakActionsHtml('cat_db')", ctx)));
 }
 
 dynamicTests();

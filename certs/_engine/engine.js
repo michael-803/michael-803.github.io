@@ -1709,6 +1709,35 @@ function weakDiagnosis(){
   return rows;
 }
 
+/* 弱点診断 → そのカテゴリだけをすぐ練習する（2026-12-22 追加）
+   診断を読んだあと、タブを移ってカテゴリを選び直す手間をなくす。問題が1問以上ある形式だけボタンを出す。 */
+function weakPracticeKinds(rowId){
+  const qc = rowId.replace(/^cat_/, '');
+  const has = (feat, bank) => hasFeature(feat) && Array.isArray(bank) && bank.some(q => q.c === qc);
+  const kinds = [];
+  if(hasFeature('flashcards') && FC_CATS_DEF.some(c => c.id === rowId) && buildCards().some(c => c.catId === rowId)) kinds.push('fc');
+  if(has('quiz', typeof QQ !== 'undefined' ? QQ : null)) kinds.push('quiz');
+  if(has('scenario', typeof SCENARIO_Q !== 'undefined' ? SCENARIO_Q : null)) kinds.push('scenario');
+  if(has('pseudo', typeof pseudoBank === 'function' ? pseudoBank() : null)) kinds.push('pseudo');
+  return kinds;
+}
+function weakActionsHtml(rowId){
+  const label = {fc:fmtLabel('fc'), quiz:fmtLabel('quiz'), scenario:fmtLabel('scenario'), pseudo:fmtLabel('pseudo')};
+  const kinds = weakPracticeKinds(rowId);
+  if(!kinds.length) return '';
+  return `<div class="weak-acts">${kinds.map(k =>
+    `<button class="btn btn-secondary btn-sm" onclick="weakPractice('${k}','${rowId}')">${escHtml(label[k])}で練習</button>`).join('')}</div>`;
+}
+function weakPractice(kind, rowId){
+  const qc = rowId.replace(/^cat_/, '');
+  if(kind === 'fc'){
+    switchTab('fc'); fcPickInit(); fcPickWeak = false; fcPick.clear(); fcPick.add(rowId); fcStart(false);
+  } else if(kind === 'quiz'){ switchTab('quiz'); startQuiz(qc, true); }
+  else if(kind === 'scenario'){ switchTab('scenario'); startScenario(qc, true); }
+  else if(kind === 'pseudo'){ switchTab('pseudo'); startPseudo(qc, true); }
+  window.scrollTo(0, 0);
+}
+
 function renderWeak(){
   const el = document.getElementById('weak-container');
   if(!el) return;
@@ -1746,6 +1775,7 @@ function renderWeak(){
     return `<div class="quiz-card" style="margin-bottom:12px;">
       <div class="quiz-cat-tag">${ico('target')} ${escHtml(r.name)}（正答率 ${r.pct}%）</div>
       <div style="font-size:13.5px;line-height:1.8;">${escHtml(rx.text)}${labHtml}</div>
+      ${weakActionsHtml(r.id)}
     </div>`;
   }).join('') : `<div class="empty-sub">まだ十分な学習記録がありません。単語帳や${escHtml(fmtLabel('quiz'))}に取り組むとここに弱点が表示されます。</div>`;
 

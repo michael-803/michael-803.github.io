@@ -70,7 +70,14 @@ const SPEC = {fe: {
   P033: {value: p => p.call('f', 5)},
   P034: {fill: [['a', 'b', 'b', 'a'], ['a', 'b', 'c', 'a'], ['r', 'a', 'c', 'e', 'c', 'a', 'r'], ['a', 'b'], ['a']].map(s => [p => p.call('isPalindrome', A(p, ...s)), s.join('') === [...s].reverse().join('')])},
   P035: {value: p => p.call('main')},
-  P036: {manual: 'while の実行回数を数える問題。lo=1,hi=8 → mid=4,6,5 の3回で抜け、戻り値0（人が確認）'},
+  // while の中身の実行回数は、繰返しの先頭に数える行を差し込んで実際に数える（2026-12-22 に手確認から自動に）
+  P036: {value: () => {
+    const code = w.P.find(q => q.id === 'P036').code
+      .replace('○整数型: binarySearch', '大域: 整数型: __loops ← 0\n\n○整数型: binarySearch')
+      .replace(/(\n(\s*)while \(lo ≦ hi\)\n)/, '$1$2  __loops ← __loops ＋ 1\n');
+    const p = compile(code, {}); p.main();
+    const r = p.call('binarySearch', p.arr(2, 4, 6, 8, 10, 12, 14, 16), 11);
+    return p.get('__loops') + '回・戻り値' + r; }},
   P037: {manual: '検証の方針（許可リスト）を問う自然文'}, P038: {manual: 'セッション固定の対策を問う自然文'},
   P039: {manual: 'ディレクトリトラバーサルの対策を問う自然文'}, P040: {manual: '認可の条件を自然文で問う（ド・モルガン）'},
   P041: {manual: 'hash() が未定義。保存値と hash(pw) の比較（人が確認）'}, P042: {manual: 'CSRF トークンの照合を自然文で問う'},

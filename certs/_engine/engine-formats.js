@@ -174,8 +174,8 @@ function renderOrderingSession(){
         </div>
       </div>
       <div style="display:flex;gap:16px;margin-bottom:12px;align-items:center;">
-        <div style="text-align:center"><span style="font-family:var(--disp);font-size:16px;font-weight:700;color:var(--ok)">${sess.correct}</span><div style="font-size:10.5px;color:var(--dim)">正解</div></div>
-        <div style="text-align:center"><span style="font-family:var(--disp);font-size:16px;font-weight:700;color:var(--ng)">${sess.wrong}</span><div style="font-size:10.5px;color:var(--dim)">不正解</div></div>
+        <div style="text-align:center"><span style="font-family:var(--disp);font-size:16px;font-weight:700;color:var(--ok)" data-sess="correct">${sess.correct}</span><div style="font-size:10.5px;color:var(--dim)">正解</div></div>
+        <div style="text-align:center"><span style="font-family:var(--disp);font-size:16px;font-weight:700;color:var(--ng)" data-sess="wrong">${sess.wrong}</span><div style="font-size:10.5px;color:var(--dim)">不正解</div></div>
         <button class="btn btn-secondary" style="width:auto;margin-left:auto;font-size:12px;padding:7px 13px" onclick="quitOrdering()">← 終了</button>
       </div>
       <div class="quiz-card">
@@ -241,6 +241,7 @@ function submitOrderingAnswer(){
     if(btn) btn.classList.add(q.a[userPos]===origIdx ? 'ok' : 'ng');
   });
   if(isCorrect) sess.correct++; else { sess.wrong++; sess.wrongThisRun.push(q.id); }
+  if(typeof syncSessCounts === 'function') syncSessCounts(sess);
   recordOrderingAnswer(q, isCorrect);
   document.getElementById('ord-submit').style.display = 'none';
   document.getElementById('ord-reset').style.display = 'none';
@@ -407,8 +408,8 @@ function renderMatchingSession(){
         </div>
       </div>
       <div style="display:flex;gap:16px;margin-bottom:12px;align-items:center;">
-        <div style="text-align:center"><span style="font-family:var(--disp);font-size:16px;font-weight:700;color:var(--ok)">${sess.correct}</span><div style="font-size:10.5px;color:var(--dim)">正解</div></div>
-        <div style="text-align:center"><span style="font-family:var(--disp);font-size:16px;font-weight:700;color:var(--ng)">${sess.wrong}</span><div style="font-size:10.5px;color:var(--dim)">不正解</div></div>
+        <div style="text-align:center"><span style="font-family:var(--disp);font-size:16px;font-weight:700;color:var(--ok)" data-sess="correct">${sess.correct}</span><div style="font-size:10.5px;color:var(--dim)">正解</div></div>
+        <div style="text-align:center"><span style="font-family:var(--disp);font-size:16px;font-weight:700;color:var(--ng)" data-sess="wrong">${sess.wrong}</span><div style="font-size:10.5px;color:var(--dim)">不正解</div></div>
         <button class="btn btn-secondary" style="width:auto;margin-left:auto;font-size:12px;padding:7px 13px" onclick="quitMatching()">← 終了</button>
       </div>
       <div class="quiz-card">
@@ -523,6 +524,7 @@ function submitMatchingAnswer(){
     btn.classList.add(window._mtPairs[i] === q.a[i] ? 'ok' : 'ng');
   });
   if(isCorrect) sess.correct++; else { sess.wrong++; sess.wrongThisRun.push(q.id); }
+  if(typeof syncSessCounts === 'function') syncSessCounts(sess);
   recordMatchingAnswer(q, isCorrect);
   document.getElementById('mt-submit').style.display = 'none';
   document.getElementById('mt-reset').style.display = 'none';

@@ -382,7 +382,7 @@ function weakTests(){
   ok('アルゴリズム（科目B専用カテゴリ）の行がある', !!algoRow);
   eq('解答回数が集計される（以前は0のままだった）', algoRow.total, 4);
   eq('正答率が出る', algoRow.pct, 75);
-  eq('内訳に擬似言語が入る', algoRow.sources.map(function(s){ return s.label; }), ['擬似言語']);
+  eq('内訳に科目B（擬似言語）が入る。FE は CERT.study.labels の名前で出す', algoRow.sources.map(function(s){ return s.label; }), ['科目B']);
 
   section('科目Bのセキュリティは単語帳のセキュリティと合算される');
   vm.runInContext(`
@@ -394,7 +394,7 @@ function weakTests(){
   const rows2 = vm.runInContext('weakDiagnosis()', ctx);
   const secRow = rows2.find(function(r){ return r.id === 'cat_security'; });
   eq('単語帳8回＋擬似言語2回＝10回', secRow.total, 10);
-  eq('内訳が2種類出る', secRow.sources.map(function(s){ return s.label; }), ['単語帳', '擬似言語']);
+  eq('内訳が2種類出る', secRow.sources.map(function(s){ return s.label; }), ['単語帳', '科目B']);
   eq('重み付き平均になる（単語帳75%×8 ＋ 擬似言語0%×2 → 60%）', secRow.pct, 60);
 
   section('シナリオ問題と過去問も合算される');
@@ -406,7 +406,7 @@ function weakTests(){
   `, ctx);
   const dbRow = vm.runInContext('weakDiagnosis()', ctx).find(function(r){ return r.id === 'cat_db'; });
   eq('過去問2回＋シナリオ2回', dbRow.total, 4);
-  eq('内訳', dbRow.sources.map(function(s){ return s.label; }), ['過去問', 'シナリオ']);
+  eq('内訳', dbRow.sources.map(function(s){ return s.label; }), ['科目A', 'シナリオ']);
   eq('正答率（2勝2敗）', dbRow.pct, 50);
 
   section('記録が無いカテゴリは従来どおり「未挑戦」');

@@ -1325,6 +1325,23 @@ function toastAction(msg, label, fn, type='success'){
   e.className='toast show has-action '+type;
   clearTimeout(_tt); _tt=setTimeout(()=>{e.className='toast';},7000);
 }
+// 解答した瞬間に、画面上の「正解・不正解」の数を進める（以前は次の問題を開くまで変わらなかった）
+// 形式の表示名。資格の CERT.study.labels（例：FE は quiz='科目A'）が無ければ従来の名前（合格済みの資格の表示は変わらない）
+function fmtLabel(kind){
+  const L = (typeof CERT !== 'undefined' && CERT.study && CERT.study.labels) || {};
+  const def = { fc:'単語帳', quiz:'過去問', scenario:'シナリオ', multi:'複数選択', pseudo:'擬似言語', ordering:'順序', matching:'マッチング' };
+  return L[kind] || def[kind] || kind;
+}
+// その資格で有効な形式の名前（弱点診断の説明に使う）
+function enabledFormatNames(){
+  const kinds = [['flashcards','fc'],['quiz','quiz'],['scenario','scenario'],['multi','multi'],['pseudo','pseudo'],['ordering','ordering'],['matching','matching']];
+  return kinds.filter(([f]) => hasFeature(f)).map(([, k]) => fmtLabel(k));
+}
+function syncSessCounts(sess){
+  if(!sess || typeof document === 'undefined' || !document.querySelectorAll) return;
+  document.querySelectorAll('[data-sess="correct"]').forEach(e => { e.textContent = sess.correct; });
+  document.querySelectorAll('[data-sess="wrong"]').forEach(e => { e.textContent = sess.wrong; });
+}
 function toast(msg, type='success'){
   const e=document.getElementById('toast');
   e.innerHTML=msg; e.className='toast show '+type;
@@ -1652,13 +1669,13 @@ function catSources(quizId, fcCatId){
   const has = (feat, fn) => hasFeature(feat) && typeof fn === 'function';
 
   if(fcCatId && hasFeature('flashcards')) add('単語帳', fcCatAccuracy(fcCatId));
-  if(hasFeature('quiz')) add('過去問', catAccuracy(quizId));
+  if(hasFeature('quiz')) add(fmtLabel('quiz'), catAccuracy(quizId));
   if(has('scenario', typeof scenarioCatAccuracy !== 'undefined' && scenarioCatAccuracy))
     add('シナリオ', scenarioCatAccuracy(quizId));
   if(has('multi', typeof multiCatAccuracy !== 'undefined' && multiCatAccuracy))
     add('複数選択', multiCatAccuracy(quizId));
   if(has('pseudo', typeof pseudoCatAccuracy !== 'undefined' && pseudoCatAccuracy))
-    add('擬似言語', pseudoCatAccuracy(quizId));
+    add(fmtLabel('pseudo'), pseudoCatAccuracy(quizId));
   if(has('ordering', typeof orderingCatAccuracy !== 'undefined' && orderingCatAccuracy))
     add('順序', orderingCatAccuracy(quizId));
   if(has('matching', typeof matchingCatAccuracy !== 'undefined' && matchingCatAccuracy))
@@ -1730,20 +1747,20 @@ function renderWeak(){
       <div class="quiz-cat-tag">${ico('target')} ${escHtml(r.name)}（正答率 ${r.pct}%）</div>
       <div style="font-size:13.5px;line-height:1.8;">${escHtml(rx.text)}${labHtml}</div>
     </div>`;
-  }).join('') : `<div class="empty-sub">まだ十分な学習記録がありません。単語帳や過去問に取り組むとここに弱点が表示されます。</div>`;
+  }).join('') : `<div class="empty-sub">まだ十分な学習記録がありません。単語帳や${escHtml(fmtLabel('quiz'))}に取り組むとここに弱点が表示されます。</div>`;
 
   const os = overallStats();
   const timeHint = weakest.length
     ? `苦手カテゴリ（${weakest.map(r=>r.name).join('・')}）に学習時間の6割程度を配分し、残りは全体の復習に回すのがおすすめです。`
-    : `まずは単語帳・過去問を一通り触って記録を作りましょう。記録が増えるほど診断が正確になります。`;
+    : `まずは単語帳・${fmtLabel('quiz')}を一通り触って記録を作りましょう。記録が増えるほど診断が正確になります。`;
 
   el.innerHTML = `
     <div class="quiz-home">
       <div class="quiz-home-title">${ico('target')} 弱点診断</div>
-      <div class="quiz-home-sub">収録している全ての形式（単語帳・過去問・シナリオ・複数選択・擬似言語ほか）の正答率をカテゴリ別に集計し、重点強化ポイントを提案します。カードの下の内訳で、どの形式の記録が入っているか確認できます。</div>
+      <div class="quiz-home-sub">収録している全ての形式（${escHtml(enabledFormatNames().join('・'))}）の正答率をカテゴリ別に集計し、重点強化ポイントを提案します。カードの下の内訳で、どの形式の記録が入っているか確認できます。</div>
       <div class="overall-stats">
-        <div class="os-chip"><span class="os-num">${os.answered}</span><span class="os-lbl">過去問 累計解答数</span></div>
-        <div class="os-chip"><span class="os-num" style="color:${accColor(os.pct)}">${os.pct}%</span><span class="os-lbl">過去問 全体正答率</span></div>
+        <div class="os-chip"><span class="os-num">${os.answered}</span><span class="os-lbl">${escHtml(fmtLabel('quiz'))} 累計解答数</span></div>
+        <div class="os-chip"><span class="os-num" style="color:${accColor(os.pct)}">${os.pct}%</span><span class="os-lbl">${escHtml(fmtLabel('quiz'))} 全体正答率</span></div>
       </div>
 
       <div class="review-bar" style="background:linear-gradient(135deg,rgba(56,189,248,.08),rgba(255,153,0,.06));border-color:rgba(56,189,248,.35);">
@@ -1899,8 +1916,8 @@ function renderScenarioSession(){
         </div>
       </div>
       <div style="display:flex;gap:16px;margin-bottom:12px;align-items:center;">
-        <div style="text-align:center"><span style="font-family:var(--disp);font-size:16px;font-weight:700;color:var(--ok)">${sess.correct}</span><div style="font-size:10.5px;color:var(--dim)">正解</div></div>
-        <div style="text-align:center"><span style="font-family:var(--disp);font-size:16px;font-weight:700;color:var(--ng)">${sess.wrong}</span><div style="font-size:10.5px;color:var(--dim)">不正解</div></div>
+        <div style="text-align:center"><span style="font-family:var(--disp);font-size:16px;font-weight:700;color:var(--ok)" data-sess="correct">${sess.correct}</span><div style="font-size:10.5px;color:var(--dim)">正解</div></div>
+        <div style="text-align:center"><span style="font-family:var(--disp);font-size:16px;font-weight:700;color:var(--ng)" data-sess="wrong">${sess.wrong}</span><div style="font-size:10.5px;color:var(--dim)">不正解</div></div>
         <button class="btn btn-secondary" style="width:auto;margin-left:auto;font-size:12px;padding:7px 13px" onclick="quitScenario()">← 終了</button>
       </div>
       <div class="quiz-card">
@@ -1949,6 +1966,7 @@ function selectScenarioAnswer(idx){
   btn.classList.add(correct?'correct':'wrong');
   if(!correct) document.getElementById('sc-'+q.a).classList.add('correct');
   if(correct) sess.correct++; else { sess.wrong++; sess.wrongThisRun.push(q.id); }
+  syncSessCounts(sess);
   recordScenarioAnswer(q, correct);
   showScenarioExplain(q.e);
 }
@@ -1964,6 +1982,7 @@ function submitScenarioMulti(){
   selected.forEach(i=>document.getElementById('sc-'+i).classList.add(isCorrect?'correct':'wrong'));
   correct.forEach(i=>document.getElementById('sc-'+i).classList.add('correct'));
   if(isCorrect) sess.correct++; else { sess.wrong++; sess.wrongThisRun.push(q.id); }
+  syncSessCounts(sess);
   recordScenarioAnswer(q, isCorrect);
   document.getElementById('scenario-multi-submit').style.display = 'none';
   showScenarioExplain(q.e);
@@ -2193,8 +2212,8 @@ function renderMultiSession(){
         </div>
       </div>
       <div style="display:flex;gap:16px;margin-bottom:12px;align-items:center;">
-        <div style="text-align:center"><span style="font-family:var(--disp);font-size:16px;font-weight:700;color:var(--ok)">${sess.correct}</span><div style="font-size:10.5px;color:var(--dim)">正解</div></div>
-        <div style="text-align:center"><span style="font-family:var(--disp);font-size:16px;font-weight:700;color:var(--ng)">${sess.wrong}</span><div style="font-size:10.5px;color:var(--dim)">不正解</div></div>
+        <div style="text-align:center"><span style="font-family:var(--disp);font-size:16px;font-weight:700;color:var(--ok)" data-sess="correct">${sess.correct}</span><div style="font-size:10.5px;color:var(--dim)">正解</div></div>
+        <div style="text-align:center"><span style="font-family:var(--disp);font-size:16px;font-weight:700;color:var(--ng)" data-sess="wrong">${sess.wrong}</span><div style="font-size:10.5px;color:var(--dim)">不正解</div></div>
         <button class="btn btn-secondary" style="width:auto;margin-left:auto;font-size:12px;padding:7px 13px" onclick="quitMulti()">← 終了</button>
       </div>
       <div class="quiz-card">
@@ -2244,6 +2263,7 @@ function submitMultiAnswer(){
   selected.forEach(i=>document.getElementById('mc-'+i).classList.add(isCorrect?'correct':(correct.includes(i)?'correct':'wrong')));
   correct.forEach(i=>document.getElementById('mc-'+i).classList.add('correct'));
   if(isCorrect) sess.correct++; else { sess.wrong++; sess.wrongThisRun.push(q.id); }
+  syncSessCounts(sess);
   recordMultiAnswer(q, isCorrect);
   document.getElementById('multi-answer-submit').style.display = 'none';
   const ex = document.getElementById('multi-explain');
@@ -2393,9 +2413,9 @@ function renderCheatsheet(){
     <div class="cs-card">
       <h3>${ico(cs.icon||'clipboard')} ${escHtml(cs.title)}</h3>
       <div class="cmp-table-wrap">
-        <table class="cmp-table">
+        <table class="cmp-table${cs.headers.length >= 3 ? ' cmp-stack' : ''}">
           <thead><tr>${cs.headers.map(h=>`<th>${escHtml(h)}</th>`).join('')}</tr></thead>
-          <tbody>${cs.rows.map(r=>`<tr>${r.map(c=>`<td>${escHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+          <tbody>${cs.rows.map(r=>`<tr>${r.map((c,i)=>`<td data-label="${escHtml(cs.headers[i] || '')}">${escHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody>
         </table>
       </div>
     </div>`).join('');
@@ -2415,7 +2435,7 @@ function renderCheatsheet(){
   el.innerHTML = `
     <div class="quiz-home">
       <div class="quiz-home-title">${ico('clipboard')} チートシート</div>
-      <div class="quiz-home-sub">試験で混同しやすい項目を並べて比較できます。内容は固定（静的コンテンツ）です。</div>
+      <div class="quiz-home-sub">試験で混同しやすい項目を並べて比較できます。</div>
       ${extraHtml}
       ${sheetsHtml}
     </div>`;
@@ -2529,8 +2549,8 @@ function renderQuizSession(){
         </div>
       </div>
       <div style="display:flex;gap:16px;margin-bottom:12px;align-items:center;">
-        <div style="text-align:center"><span style="font-family:var(--disp);font-size:16px;font-weight:700;color:var(--ok)">${sess.correct}</span><div style="font-size:10.5px;color:var(--dim)">正解</div></div>
-        <div style="text-align:center"><span style="font-family:var(--disp);font-size:16px;font-weight:700;color:var(--ng)">${sess.wrong}</span><div style="font-size:10.5px;color:var(--dim)">不正解</div></div>
+        <div style="text-align:center"><span style="font-family:var(--disp);font-size:16px;font-weight:700;color:var(--ok)" data-sess="correct">${sess.correct}</span><div style="font-size:10.5px;color:var(--dim)">正解</div></div>
+        <div style="text-align:center"><span style="font-family:var(--disp);font-size:16px;font-weight:700;color:var(--ng)" data-sess="wrong">${sess.wrong}</span><div style="font-size:10.5px;color:var(--dim)">不正解</div></div>
         <button class="btn btn-secondary" style="width:auto;margin-left:auto;font-size:12px;padding:7px 13px" onclick="quitQuiz()">← 終了</button>
       </div>
       <div class="quiz-card">
@@ -2580,6 +2600,7 @@ function selectAnswer(idx){
   btn.classList.add(correct?'correct':'wrong');
   if(!correct) document.getElementById('qc-'+q.a).classList.add('correct');
   if(correct) sess.correct++; else { sess.wrong++; sess.wrongThisRun.push(qid(q)); }
+  syncSessCounts(sess);
   recordAnswer(q, correct);
   showExplain(q.e);
 }
@@ -2595,6 +2616,7 @@ function submitMulti(){
   selected.forEach(i=>document.getElementById('qc-'+i).classList.add(isCorrect?'correct':'wrong'));
   correct.forEach(i=>document.getElementById('qc-'+i).classList.add('correct'));
   if(isCorrect) sess.correct++; else { sess.wrong++; sess.wrongThisRun.push(qid(q)); }
+  syncSessCounts(sess);
   recordAnswer(q, isCorrect);
   document.getElementById('multi-submit').style.display = 'none';
   showExplain(q.e);

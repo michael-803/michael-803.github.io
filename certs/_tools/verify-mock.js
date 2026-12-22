@@ -105,7 +105,7 @@ function feTests(){
 
   section('母集団（収録数が本番を上回っているか）');
   const poolA = M.poolOf(secA), poolB = M.poolOf(secB);
-  eq('科目Aの母集団（4択112＋シナリオ57）', poolA.length, 169);   // 問題を足したらここも更新する
+  eq('科目Aの母集団（4択142＋シナリオ57）', poolA.length, 199);   // 問題を足したらここも更新する
   eq('科目Bの母集団（擬似言語）', poolB.length, 70);   // 問題を足したらここも更新する
   secA.groups.forEach(function(g){
     const n = poolA.filter(function(q){ return g.cats.indexOf(q.c) >= 0; }).length;

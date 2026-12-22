@@ -76,10 +76,21 @@ const SPEC = {
   Q094: () => { const dept = ['営業','開発','営業','総務','開発','営業']; const n = {}; dept.forEach(d => n[d] = (n[d]||0) + 1); return Object.values(n).filter(v => v >= 2).length; },
   Q100: () => { const h = {P:10, Q:50, R:70, S:60}; const net = k => h[k] & 192; return Object.keys(h).find(k => Object.keys(h).filter(j => net(j) === net(k)).length === 1); },
   Q107: () => { const r = {A:[0.1,500], B:[0.4,100], C:[0.05,2000], D:[0.3,200]}; return Object.keys(r).sort((x, y) => r[y][0]*r[y][1] - r[x][0]*r[x][1])[0]; },
+  // 2026-12-22 追加分（マネジメント・ストラテジ）
+  Q113: () => 400 / 500,                                                      // SPI＝EV÷PV（TBL_EVM）
+  Q114: () => (4 + 4 * 7 + 16) / 6,
+  Q115: () => { const paths = n => { let c = 0; for(let i = 0; i < n; i++) for(let j = i + 1; j < n; j++) c++; return c; }; return paths(10) - paths(6); },
+  Q117: () => Math.ceil(24 / 4) - 4,
+  Q119: () => round(30 * 24 * 60 * (1 - 0.999), 1),
+  Q126: () => { const lots = [[10, 100], [20, 120]]; let need = 15, cost = 0; for(const [n, p] of lots){ const k = Math.min(n, need); cost += k * p; need -= k; } return cost; },
+  Q127: () => { const r = {A:[100,-20], B:[60,20], C:[40,40], D:[80,0]}; const ev = k => r[k][0] * 0.6 + r[k][1] * 0.4; return Object.keys(r).sort((x, y) => ev(y) - ev(x))[0]; },
+  Q128: () => 120 / 1500 * 100,
+  Q129: () => 600 / 400 * 100,
+  Q142: () => (1000 - 600) / 1000 * 100,
   S046: () => round(475 / (475 + 25), 3),
   S057: () => 2400 - 1500 - 600,
 };
-const TEXT = { Q042: o => o, Q100: o => o, Q107: o => o };   // 文字列はそのまま比べる   // 2進数の文字列はそのまま比べる
+const TEXT = { Q042: o => o, Q100: o => o, Q107: o => o, Q127: o => o };   // 文字列はそのまま比べる   // 2進数の文字列はそのまま比べる
 
 let ok = 0, ng = 0;
 for(const [id, f] of Object.entries(SPEC)){

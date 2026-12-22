@@ -1884,6 +1884,7 @@ function startScenarioWrongReview(){
   launchScenarioSession(qs, {catId:'wrong', shuffle:true, mode:'review'});
 }
 function launchScenarioSession(qs, meta){
+  if(!qs || !qs.length){ toast('出題できる問題がありません（範囲を変えてください）'); return; }   // 空のまま始めると表示で止まる（2026-12-22）
   state.scenario.session = {questions:qs, index:0, correct:0, wrong:0, wrongThisRun:[], ...meta};
   state.resultCtx = 'scenario';
   renderScenarioSession();
@@ -2177,6 +2178,7 @@ function startMultiWrongReview(){
   launchMultiSession(qs, {catId:'wrong', shuffle:true, mode:'review'});
 }
 function launchMultiSession(qs, meta){
+  if(!qs || !qs.length){ toast('出題できる問題がありません（範囲を変えてください）'); return; }   // 空のまま始めると表示で止まる（2026-12-22）
   state.multi.session = {questions:qs, index:0, correct:0, wrong:0, wrongThisRun:[], ...meta};
   state.resultCtx = 'multi';
   renderMultiSession();
@@ -2517,6 +2519,7 @@ function startWrongReview(){
   launchQuizSession(qs, {catId:'wrong', shuffle:true, mode:'review'});
 }
 function launchQuizSession(qs, meta){
+  if(!qs || !qs.length){ toast('出題できる問題がありません（範囲を変えてください）'); return; }   // 空のまま始めると表示で止まる（2026-12-22）
   state.quiz.session = {questions:qs, index:0, correct:0, wrong:0, wrongThisRun:[], ...meta};
   state.resultCtx = 'quiz';
   renderQuizSession();

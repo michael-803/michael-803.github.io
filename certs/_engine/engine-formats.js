@@ -141,6 +141,7 @@ function startOrderingWrongReview(){
   launchOrderingSession(qs, {catId:'wrong', shuffle:true, mode:'review'});
 }
 function launchOrderingSession(qs, meta){
+  if(!qs || !qs.length){ toast('出題できる問題がありません（範囲を変えてください）'); return; }   // 空のまま始めると表示で止まる（2026-12-22）
   state.ordering.session = {questions:qs, index:0, correct:0, wrong:0, wrongThisRun:[], ...meta};
   state.resultCtx = 'ordering';
   renderOrderingSession();
@@ -374,6 +375,7 @@ function startMatchingWrongReview(){
   launchMatchingSession(qs, {catId:'wrong', shuffle:true, mode:'review'});
 }
 function launchMatchingSession(qs, meta){
+  if(!qs || !qs.length){ toast('出題できる問題がありません（範囲を変えてください）'); return; }   // 空のまま始めると表示で止まる（2026-12-22）
   state.matching.session = {questions:qs, index:0, correct:0, wrong:0, wrongThisRun:[], ...meta};
   state.resultCtx = 'matching';
   renderMatchingSession();

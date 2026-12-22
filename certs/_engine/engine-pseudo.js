@@ -142,6 +142,7 @@ function startPseudoWrongReview(){
   launchPseudoSession(qs, {catId:'wrong', shuffle:true, mode:'review'});
 }
 function launchPseudoSession(qs, meta){
+  if(!qs || !qs.length){ toast('出題できる問題がありません（範囲を変えてください）'); return; }   // 空のまま始めると表示で止まる（2026-12-22）
   state.pseudo.session = {questions:qs, index:0, correct:0, wrong:0, wrongThisRun:[], ...meta};
   state.resultCtx = 'pseudo';
   renderPseudoSession();

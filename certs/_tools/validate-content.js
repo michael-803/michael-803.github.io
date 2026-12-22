@@ -184,6 +184,13 @@ function validate(rel){
         + (missingCats.length ? '\n       quizOnlyCats にあるが QCAT に無いID: '+missingCats : ''))
     : ok('QCAT のIDが FC_CATS_DEF ＋ quizOnlyCats の範囲に収まっている');
 
+  /* 表示するタブ（features が true）には、出題できる問題が1問以上あること。
+     2026-12-22：SCS で scenario:true のまま SCENARIO_Q が0問で、タブを開始すると止まっていた */
+  const FEAT_BANK = {flashcards: cards, quiz: QQ, scenario: SCENARIO_Q, pseudo: PSEUDO_Q, multi: MULTI_Q,
+                     ordering: ORDER_Q, matching: MATCH_Q, cheatsheet: CHEATSHEETS};
+  const emptyFeat = Object.entries(FEAT_BANK).filter(([k, arr]) => (CERT.features||{})[k] && !arr.length).map(([k]) => k);
+  emptyFeat.length ? bad('タブを出すのに問題が0件: ' + emptyFeat.join(', ')) : ok('表示するタブにはすべて問題がある');
+
   const pKeys = Object.keys(CERT.prescriptions||{}).sort();
   const needKeys = [...FC_CATS_DEF.map(c=>c.id), ...(CERT.quizOnlyCats||[])].sort();
   JSON.stringify(pKeys)===JSON.stringify(needKeys)

@@ -585,6 +585,11 @@ function staticTests(){
   let renderErr = null;
   try{ vm.runInContext('enterKey(CAT_ALL); renderFc(); renderQuizHome(); renderWeak();', ctx); }catch(e){ renderErr = e; }
   ok('単語帳・過去問・弱点診断の描画が通る', !renderErr, renderErr && renderErr.message);
+
+  // 出題する問題が0件のときは、止まらずに知らせて戻る（2026-12-22：SCS のシナリオ0問で止まっていた）
+  let emptyErr = null;
+  try{ vm.runInContext("launchQuizSession([], {catId:'all', mode:'normal'}); launchScenarioSession([], {catId:'all', mode:'normal'});", ctx); }catch(e){ emptyErr = e; }
+  ok('0件の出題を始めても止まらない（四択・シナリオ）', !emptyErr, emptyErr && emptyErr.message);
 }
 
 dynamicTests();

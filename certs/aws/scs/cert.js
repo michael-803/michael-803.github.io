@@ -53,7 +53,7 @@ window.CERT = {
     quiz:       true,    // 択一
     pseudo:     false,
     multi:      true,    // 複数選択（5つ以上から2つ以上）
-    scenario:   true,
+    scenario:   false,   // シナリオ問題はまだ無い（0問のままタブを出すと開始で止まっていた。2026-12-22）
     ordering:   true,    // ★順序問題（公式ガイドに明記）
     matching:   true,    // ★マッチング問題（公式ガイドに明記）
     weak:       true,

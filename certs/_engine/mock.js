@@ -509,7 +509,10 @@ function verdictReason(r){
       '<strong>この試験は科目ごとに基準を満たす必要があり、合算では判定しません。</strong>';
   }
   if(PASS.total !== null && !r.passTotal && !r.passGroups) return '総合点と分野別基準の両方に届いていません。';
-  if(PASS.total !== null && !r.passTotal) return '分野別の基準は満たしていますが、総合点が届いていません。';
+  // 分野別の基準が無い試験（PASS.group === null）では「分野別の基準は満たして…」と書かない（下の注記と食い違うため。2026-12-22）
+  if(PASS.total !== null && !r.passTotal) return PASS.group === null
+    ? '総合点が ' + PASS.total + ' 点に届いていません。'
+    : '分野別の基準は満たしていますが、総合点が届いていません。';
   if(PASS.group !== null && !r.passGroups) return '総合点は基準を超えていますが、基準を下回った分野があります。';
   return '';
 }

@@ -20,7 +20,9 @@ const rel = process.argv.slice(2).find(a => !a.startsWith('-')) || 'fe';
 const MUTATE = process.argv.includes('--mutate');
 const ROOT = path.join(__dirname, '..');
 const w = {};
-new Function('window', fs.readFileSync(path.join(ROOT, rel, 'data.js'), 'utf8') + ';window.P = PSEUDO_Q;')(w);
+new Function('window', fs.readFileSync(path.join(ROOT, rel, 'data.js'), 'utf8') + ';window.P = typeof PSEUDO_Q !== "undefined" ? PSEUDO_Q : null;')(w);
+// 科目B（擬似言語）が無い資格（例：AP はまだ午後読解だけ）は、落ちずに「対象なし」で終える（2026-12-22）
+if(!w.P){ console.log(rel + '：擬似言語の問題（PSEUDO_Q）が無いので、確かめる対象がありません'); process.exit(0); }
 const BANK = MUTATE ? w.P.map(q => Object.assign({}, q, {a: (q.a + 1) % q.o.length})) : w.P;
 
 /* テストの書き方

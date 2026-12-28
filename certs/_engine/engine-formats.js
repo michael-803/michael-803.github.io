@@ -87,12 +87,6 @@ function renderOrderingHome(){
   const selName = selCat ? (QCAT.find(c=>c.id===selCat)||{}).name : '';
   const selCount = selCat ? all.filter(q=>q.c===selCat).length : totalQ;
 
-  const statsHtml = os.answered > 0 ? `
-    <div class="overall-stats">
-      <div class="os-chip"><span class="os-num">${os.answered}</span><span class="os-lbl">累計解答数</span></div>
-      <div class="os-chip"><span class="os-num" style="color:${accColor(os.pct)}">${os.pct}%</span><span class="os-lbl">全体正答率</span></div>
-      <div class="os-chip"><span class="os-num" style="color:${os.wrongCount?'var(--ng)':'var(--ok)'}">${os.wrongCount}</span><span class="os-lbl">要復習の問題</span></div>
-    </div>` : '';
 
   const reviewHtml = os.wrongCount > 0 ? `
     <div class="review-bar">
@@ -104,7 +98,7 @@ function renderOrderingHome(){
     <div class="quiz-home">
       <div class="quiz-home-title">${ico('list-ol')} 順序問題チャレンジ</div>
       <div class="quiz-home-sub">本番試験にある「正しい順に並べてください」形式の問題です。選んだ順に番号が振られます。順序も含めて全部合っていないと正解になりません。全 ${totalQ} 問収録。</div>
-      ${statsHtml}
+      ${homeProgressHtml({bank:all, stats:state.orderingStats, accFn:orderingCatAccuracy, selectFn:'selectOrderingCat', selCat})}
       ${reviewHtml}
       <div class="quiz-start-bar">
         <div class="sel-cat-label">${selCat ? `<strong>${selName}</strong>（${selCount}問）を選択中` : `<strong>全カテゴリ</strong>（${totalQ}問）`}</div>
@@ -321,12 +315,6 @@ function renderMatchingHome(){
   const selName = selCat ? (QCAT.find(c=>c.id===selCat)||{}).name : '';
   const selCount = selCat ? all.filter(q=>q.c===selCat).length : totalQ;
 
-  const statsHtml = os.answered > 0 ? `
-    <div class="overall-stats">
-      <div class="os-chip"><span class="os-num">${os.answered}</span><span class="os-lbl">累計解答数</span></div>
-      <div class="os-chip"><span class="os-num" style="color:${accColor(os.pct)}">${os.pct}%</span><span class="os-lbl">全体正答率</span></div>
-      <div class="os-chip"><span class="os-num" style="color:${os.wrongCount?'var(--ng)':'var(--ok)'}">${os.wrongCount}</span><span class="os-lbl">要復習の問題</span></div>
-    </div>` : '';
 
   const reviewHtml = os.wrongCount > 0 ? `
     <div class="review-bar">
@@ -338,7 +326,7 @@ function renderMatchingHome(){
     <div class="quiz-home">
       <div class="quiz-home-title">${ico('link')} マッチング問題チャレンジ</div>
       <div class="quiz-home-sub">本番試験にある「対応するものを組み合わせてください」形式の問題です。左の項目をタップしてから、対応する右の選択肢をタップします。全ペア正解で初めて得点になります。全 ${totalQ} 問収録。</div>
-      ${statsHtml}
+      ${homeProgressHtml({bank:all, stats:state.matchingStats, accFn:matchingCatAccuracy, selectFn:'selectMatchingCat', selCat})}
       ${reviewHtml}
       <div class="quiz-start-bar">
         <div class="sel-cat-label">${selCat ? `<strong>${selName}</strong>（${selCount}問）を選択中` : `<strong>全カテゴリ</strong>（${totalQ}問）`}</div>

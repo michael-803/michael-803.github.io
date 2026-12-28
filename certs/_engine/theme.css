@@ -1,19 +1,80 @@
 /* ============================================================
-   AWS Study Deck — 共有デザイントークン
-   単語帳・過去問（index）と道場（dojo）の「外枠」で共通利用する。
-   模試（mock-exam）は本番試験画面の再現のため対象外（白基調のまま）。
-   道場のコンソールシミュレーター内部（.sim-*）も対象外（AWSコンソール再現のため明るいまま）。
+   Study Deck — 共有デザイントークン（2026-12-28 作り直し）
+   題材は「答案用紙と問題集の表紙」。
+   ・地は答案用紙（明るい紙／暗い紙）、文字は鉛筆の黒、誤り・弱点は赤ペン
+   ・資格ごとに表紙の色（--acc）を持ち、操作の主役（始める・選択中）にだけ使う
+   ・表紙の色は「どの資格か」を示すだけ。正誤の意味には使わない（正解＝--ok、誤り＝--ng）
+   明暗は端末の設定（prefers-color-scheme）に従う。文字と背景はすべて 4.5:1 以上を計算で確認済み。
+   模試（mock-exam・mock.css）と道場のコンソール再現（dojo.html）はこのファイルを読まない。
+
+   旧名の変数（--orange など）は互換のため残し、意味を読み替えている：
+     --orange … その資格の「表紙の色の濃い版」。紙の上の文字・線に使える色
+     --acc / --acc-ink … 表紙の色そのもの（塗り）と、その上に載せる文字の色
    ============================================================ */
 :root{
-  /* 2026-08-17: 配色を変更。旧配色（#0B1220系）は紺一色で覆われた画面になり、
-     「使っていると眠くなる」というフィードバックがあった。深い青は鎮静色として
-     知られるため、背景を青みの薄い中立グレー寄りに変更し、コントラストも
-     少し引き上げた。アクセント（オレンジ／ティール／レッド）は据え置き。 */
-  --bg:#15171E;--bg2:#1C1F28;--card:#252A35;--card2:#2F3542;
-  --orange:#FF9900;--orange-hi:#FFB84D;--blue:#38BDF8;
-  --text:#F4F6F9;--dim:#9BA3B4;--line:#3A4051;
-  --ok:#2DD4BF;--ng:#FF6B6B;
-  --r:16px;--rs:10px;
-  --disp:'Space Grotesk','Noto Sans JP',sans-serif;
+  --bg:#eef0f3;      /* 紙（画面の地） */
+  --bg2:#ffffff;     /* ヘッダー・タブの列・固定バー */
+  --card:#ffffff;    /* 答案用紙 */
+  --card2:#e6e9ee;   /* 用紙の上の薄い面（選択肢の記号・進み具合の溝） */
+  --text:#1b2130;    /* 鉛筆の黒 */
+  --dim:#4f5768;
+  --line:#c9ced8;    /* 罫線 */
+  --oval:#8e97a8;    /* マークシートの空の楕円 */
+  --ok:#0b7457;
+  --ng:#c0262d;      /* 赤ペン */
+  --warn:#8a5a00;    /* 正答率 60〜79% */
+  --blue:#1d5aa6;    /* 解説・裏面の見出し */
+  --hl:#ffe14d;      /* 蛍光ペン（記号の下線だけ） */
+  --shadow:0 1px 0 rgba(27,33,48,.06),0 6px 18px -10px rgba(27,33,48,.25);
+
+  /* 表紙の色（資格を指定しないページ＝ユーザー作成資格などの既定） */
+  --acc:#b4410f; --acc-ink:#ffffff; --orange:#b4410f; --orange-hi:#9a370c;
+
+  --r:14px; --rs:8px;
+  --num:'Barlow Condensed','Noto Sans JP',sans-serif;   /* 略号と数字だけ */
+  --disp:'Noto Sans JP',sans-serif;                      /* 見出しも本文と同じ書体（太さで差をつける） */
   --body:'Noto Sans JP',sans-serif;
+  color-scheme:light;
 }
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#16191f; --bg2:#1e222a; --card:#222630; --card2:#2c313d;
+    --text:#eceff4; --dim:#a7aebc; --line:#3a404d; --oval:#6b7383;
+    --ok:#4fd1a5; --ng:#ff7a7a; --warn:#f0b84a; --blue:#7cc0f5; --hl:#c9a700;
+    --shadow:0 1px 0 rgba(0,0,0,.3),0 8px 22px -12px rgba(0,0,0,.7);
+    --orange:#ff9a6b; --orange-hi:#ffb48f;
+    color-scheme:dark;
+  }
+}
+/* 塗りの上の薄い色（選択中の行など）。color-mix が無い古い端末では塗らないだけ */
+:root{
+  --acc-tint:color-mix(in srgb, var(--orange) 10%, var(--card));
+  --ok-tint:color-mix(in srgb, var(--ok) 12%, var(--card));
+  --ng-tint:color-mix(in srgb, var(--ng) 10%, var(--card));
+}
+
+/* ── 資格ごとの表紙の色 ──
+   <html data-cert="fe"> のようにページで指定する。資格一覧ではカード1枚ごとに指定する。
+   --acc は表紙の塗り、--acc-ink はその上の文字、--orange は紙の上で文字に使える濃い版。 */
+[data-cert="fe"] {--acc:#1f45c8;--acc-ink:#ffffff;--acc-2:#ffd84a;--orange:#1f45c8;--orange-hi:#18379f;}
+[data-cert="ap"] {--acc:#0d6a4d;--acc-ink:#ffffff;--acc-2:#9fe8c6;--orange:#0d6a4d;--orange-hi:#0a553e;}
+[data-cert="saa"]{--acc:#f4b321;--acc-ink:#2a1a05;--acc-2:#b86a00;--orange:#8a5200;--orange-hi:#6e4200;}
+[data-cert="soa"]{--acc:#5b2a85;--acc-ink:#ffffff;--acc-2:#ffb36b;--orange:#5b2a85;--orange-hi:#48216a;}
+[data-cert="sap"]{--acc:#7a3f22;--acc-ink:#ffffff;--acc-2:#f0b08a;--orange:#7a3f22;--orange-hi:#61321b;}
+[data-cert="scs"]{--acc:#262b35;--acc-ink:#ffffff;--acc-2:#7fe3c4;--orange:#262b35;--orange-hi:#111419;}
+[data-cert="ip"] {--acc:#3f9be0;--acc-ink:#06233d;--acc-2:#d8eeff;--orange:#145f9e;--orange-hi:#0f4a7c;}
+[data-cert="clf"]{--acc:#dfe8f4;--acc-ink:#1b2130;--acc-2:#7f9fc8;--orange:#3c5678;--orange-hi:#2e4360;}
+@media (prefers-color-scheme: dark){
+  [data-cert="fe"] {--orange:#8fa8ff;--orange-hi:#b3c4ff;}
+  [data-cert="ap"] {--orange:#6fd3a8;--orange-hi:#98e2c2;}
+  [data-cert="saa"]{--orange:#f4b321;--orange-hi:#f7c75c;}
+  [data-cert="soa"]{--orange:#c9a2ef;--orange-hi:#dcc2f5;}
+  [data-cert="sap"]{--orange:#f0b08a;--orange-hi:#f5c8ad;}
+  [data-cert="scs"]{--orange:#7fe3c4;--orange-hi:#a6ecd6;--acc:#3a4250;}
+  [data-cert="ip"] {--orange:#7cc0f5;--orange-hi:#a5d4f8;}
+  [data-cert="clf"]{--orange:#a9c3e6;--orange-hi:#c6d7ee;}
+}
+/* 正解・誤り・青の塗りの上に載せる文字 */
+:root{--ok-ink:#ffffff;--ng-ink:#ffffff;--blue-ink:#ffffff;
+  --blue-tint:color-mix(in srgb, var(--blue) 30%, var(--card2));}
+@media (prefers-color-scheme: dark){ :root{--ok-ink:#06261c;--ng-ink:#2b0808;--blue-ink:#06233d;} }

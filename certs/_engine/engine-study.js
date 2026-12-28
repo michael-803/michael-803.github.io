@@ -338,15 +338,14 @@ function renderStudyHome(){
     return `<button class="tag-btn${on?' selected':''}" onclick="toggleStudyKind('${k}')">${on?'☑':'☐'} ${escHtml(studyKindDef(k).label())}</button>`;
   }).join('');
 
+  // クエストはマークシートの行：塗った楕円の数が進み具合（2026-12-28）
   const quests = studyQuests().map(qd=>{
     const v = studyQuestProgress(qd);
     const done = v >= qd.n;
-    const w = Math.min(100, Math.round(v / qd.n * 100));
-    return `<div class="quest-row${done?' done':''}">
-      <span class="quest-check">${done?'✓':''}</span>
-      <span class="quest-label">${escHtml(qd.label)}</span>
-      <span class="quest-num">${Math.min(v, qd.n)} / ${qd.n}</span>
-      <div class="quest-bar"><div style="width:${w}%"></div></div>
+    return `<div class="sq-row${done?' done':''}">
+      <span class="sq-label">${done?'<span class="sq-check" aria-label="達成">✓</span>':''}${escHtml(qd.label)}</span>
+      ${ovalsHtml(v, qd.n)}
+      <span class="sq-num">${Math.min(v, qd.n)}/${qd.n}</span>
     </div>`;
   }).join('');
 
@@ -383,27 +382,25 @@ function renderStudyHome(){
       }).join('')}
     </div>` : '';
 
+  // 並び（2026-12-28）：クエストの答案用紙 → 始める（スマホでは画面下に固定）→ 弱点討伐・ミックス → 設定と説明。
+  // 開いてすぐ、スクロールせずに「始める」を押せるようにする。
   el.innerHTML = `
-    <div class="quiz-home">
-      <div class="quiz-home-title">${ico('bolt')} 今日の学習</div>
-      <div class="quiz-home-sub">復習日が来たものと新しいものを、形式を混ぜて出題します。間違えたものは翌日に、正解を続けたものは 3日→7日→14日→30日 と間をあけて出ます。</div>
-
-      <div class="overall-stats">
-        <div class="os-chip"><span class="os-num" style="color:var(--orange)">${streak}日</span><span class="os-lbl">連続学習</span></div>
-        <div class="os-chip"><span class="os-num">${today.n}</span><span class="os-lbl">今日の解答数</span></div>
-        <div class="os-chip"><span class="os-num" style="color:${today.n?accColor(todayPct):'var(--dim)'}">${today.n?todayPct+'%':'—'}</span><span class="os-lbl">今日の正答率</span></div>
+    <div class="quiz-home study-home">
+      <div class="sh-sheet">
+        <div class="sh-head">
+          <div>
+            <div class="sh-title">今日のクエスト</div>
+            <div class="sh-sub">今日 ${today.n}問${today.n ? '・正答率 <b style="color:'+accColor(todayPct)+'">'+todayPct+'%</b>' : ''}</div>
+          </div>
+          <div class="sh-streak"><b>${streak}</b><small>日連続</small></div>
+        </div>
+        <div class="sh-quests">${quests}</div>
       </div>
-
-      <div class="study-sec-title">${ico('flag')} 今日のクエスト</div>
-      <div class="quest-list">${quests}</div>
-
-      <div class="study-sec-title">${ico('target')} 出題する形式</div>
-      <div class="quick-tags study-kinds">${chips}</div>
 
       <div class="study-actions">
         <button class="study-act primary" onclick="startStudy('today')">
           <span class="study-act-title">${ico('bolt')} 今日の学習を始める</span>
-          <span class="study-act-sub">復習 ${cnt.due}件 ＋ 新しいもの（未学習 ${cnt.fresh}件）</span>
+          <span class="study-act-sub">${studyCount}問・復習 ${cnt.due}件<span class="sub-more">＋未学習 ${cnt.fresh}件から</span></span>
         </button>
         <button class="study-act boss" onclick="startStudy('boss')" ${cnt.boss?'':'disabled'}>
           <span class="study-act-title">${ico('flame')} 弱点討伐</span>
@@ -419,6 +416,10 @@ function renderStudyHome(){
           ${[10,20,30].map(v=>`<option value="${v}"${studyCount===v?' selected':''}>${v}問</option>`).join('')}
         </select>
       </div>
+
+      <div class="study-sec-title">${ico('target')} 出題する形式</div>
+      <div class="quick-tags study-kinds">${chips}</div>
+      <div class="quiz-home-sub study-how">復習日が来たものと新しいものを、形式を混ぜて出題します。間違えたものは翌日に、正解を続けたものは 3日→7日→14日→30日 と間をあけて出ます。</div>
 
       ${calcHtml}
 

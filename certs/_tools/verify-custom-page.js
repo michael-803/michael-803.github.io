@@ -473,13 +473,13 @@ async function main(){
 
   const hubCtx = makeContext(ROOT, {search: '?ns=dev'});
   // トップのバッジは進捗（cert-status.js）とロードマップの既定値（roadmap/data.js）から決める（2026-12-15）
-  const loadHubDeps = c => ['_engine/cert-status.js', 'roadmap/data.js'].forEach(f =>
+  // 2026-12-28：静的な一覧の描画は _engine/hub.js に移した（読み込むと描く）
+  const loadHubDeps = c => ['_engine/cert-status.js', 'roadmap/data.js', '_engine/hub-shapes.js', '_engine/hub.js'].forEach(f =>
     vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), c, {filename: f}));
   loadHubDeps(hubCtx);
-  vm.runInContext(hubScripts[0], hubCtx, {filename: 'index.html#静的一覧'});
   const staticHtml = hubCtx.document.getElementById('cert-list').innerHTML;
-  ok('静的な資格一覧は従来どおり描かれる', staticHtml.indexOf('CLF-C02') >= 0 && staticHtml.indexOf('基本情報技術者') >= 0);
-  ok('準備中の資格も残っている', staticHtml.indexOf('SAA-C03') >= 0);
+  ok('静的な資格一覧は従来どおり描かれる', staticHtml.indexOf('クラウドプラクティショナー') >= 0 && staticHtml.indexOf('基本情報技術者') >= 0);
+  ok('準備中の資格も残っている', staticHtml.indexOf('情報処理安全確保支援士') >= 0);
   // 進捗を変えるとバッジが変わる（以前は配列の固定値で、ロードマップの編集が反映されなかった）
   await vm.runInContext("CertStatus.set('itpassport', '合格済み').catch(function(){})", hubCtx);
   vm.runInContext("renderCerts(CertStatus.get())", hubCtx);
@@ -503,12 +503,11 @@ async function main(){
   const brokenCtx = makeContext(ROOT, {search: ''});
   CC.setAdapter({ get(){ throw new Error('offline'); }, set(){ throw new Error('offline'); } });
   loadHubDeps(brokenCtx);
-  vm.runInContext(hubScripts[0], brokenCtx, {filename: 'index.html#静的一覧'});
   vm.runInContext(hubCustom, brokenCtx, {filename: 'index.html#カスタム資格'});
   await sleep(300);
   const brokenHtml = brokenCtx.document.getElementById('custom-list').innerHTML;
   ok('接続できなくても静的な一覧は無傷',
-     brokenCtx.document.getElementById('cert-list').innerHTML.indexOf('CLF-C02') >= 0);
+     brokenCtx.document.getElementById('cert-list').innerHTML.indexOf('クラウドプラクティショナー') >= 0);
   ok('接続できない旨を出す', brokenHtml.indexOf('接続できませんでした') >= 0);
   ok('それでも新規作成の導線は残る', brokenHtml.indexOf('新しい資格を作る') >= 0);
   CC.setAdapter(rest);

@@ -88,12 +88,6 @@ function renderPseudoHome(){
   const selName = selCat ? (QCAT.find(c=>c.id===selCat)||{}).name : '';
   const selCount = selCat ? all.filter(q=>q.c===selCat).length : totalQ;
 
-  const statsHtml = os.answered > 0 ? `
-    <div class="overall-stats">
-      <div class="os-chip"><span class="os-num">${os.answered}</span><span class="os-lbl">累計解答数</span></div>
-      <div class="os-chip"><span class="os-num" style="color:${accColor(os.pct)}">${os.pct}%</span><span class="os-lbl">全体正答率</span></div>
-      <div class="os-chip"><span class="os-num" style="color:${os.wrongCount?'var(--ng)':'var(--ok)'}">${os.wrongCount}</span><span class="os-lbl">要復習の問題</span></div>
-    </div>` : '';
 
   const reviewHtml = os.wrongCount > 0 ? `
     <div class="review-bar">
@@ -105,7 +99,7 @@ function renderPseudoHome(){
     <div class="quiz-home">
       <div class="quiz-home-title">${ico('code')} 擬似言語（科目B）</div>
       <div class="quiz-home-sub">プログラムを読んで、空欄に入るものや実行結果を答える形式です。表記はIPA公式の擬似言語記述形式に準拠しています。全 ${totalQ} 問収録。</div>
-      ${statsHtml}
+      ${homeProgressHtml({bank:all, stats:state.pseudoStats, accFn:pseudoCatAccuracy, selectFn:'selectPseudoCat', selCat})}
       ${reviewHtml}
       <div class="quiz-start-bar">
         <div class="sel-cat-label">${selCat ? `<strong>${selName}</strong>（${selCount}問）を選択中` : `<strong>全カテゴリ</strong>（${totalQ}問）`}</div>

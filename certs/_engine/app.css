@@ -16,7 +16,7 @@ header{background:var(--bg2);border-bottom:1px solid var(--line);padding:0 20px;
    （スマホで「ITパスポート Study Deck」のような長い名前が変な位置で改行しないため）。 */
 .logo{font-family:var(--disp);font-weight:700;font-size:clamp(12.5px,3.6vw,17px);display:flex;align-items:center;gap:8px;letter-spacing:.01em;white-space:nowrap;overflow:hidden;min-width:0;flex:1 1 auto;}
 .logo-word{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
-.logo-icon{width:clamp(24px,7vw,30px);height:clamp(24px,7vw,30px);flex:none;background:linear-gradient(135deg,var(--orange),#E68A00);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 2px 8px rgba(255,153,0,.3);}
+.logo-icon{width:clamp(24px,7vw,30px);height:clamp(24px,7vw,30px);flex:none;background:var(--acc);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--acc-ink);}
 .logo-icon .ico{width:58%;height:58%;}
 .logo span{color:var(--orange);}
 .header-right{display:flex;align-items:center;gap:8px;flex:none;}
@@ -39,16 +39,16 @@ header{background:var(--bg2);border-bottom:1px solid var(--line);padding:0 20px;
 .form-group{margin-bottom:18px;}
 label{display:block;font-size:11px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.1em;margin-bottom:7px;}
 input[type="text"],textarea,select{width:100%;background:var(--card);border:1px solid var(--line);border-radius:var(--rs);color:var(--text);font-family:var(--body);font-size:15px;padding:11px 14px;outline:none;transition:border-color .2s,box-shadow .2s;}
-input[type="text"]:focus,textarea:focus,select:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,153,0,.12);}
+input[type="text"]:focus,textarea:focus,select:focus{border-color:var(--orange);box-shadow:0 0 0 3px var(--acc-tint);}
 select option{background:var(--card);}
 .quick-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px;}
 .tag-btn{background:var(--card);border:1px solid var(--line);border-radius:20px;color:var(--dim);cursor:pointer;font-size:13px;padding:6px 14px;transition:all .15s;}
 @media(hover:hover){.tag-btn:hover{border-color:var(--orange);color:var(--text);}}
-.tag-btn.selected{background:var(--orange);border-color:var(--orange);color:#161006;font-weight:700;}
+.tag-btn.selected{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:700;}
 
 .btn{border:none;border-radius:var(--rs);cursor:pointer;font-family:var(--body);font-weight:700;font-size:14px;padding:12px 20px;transition:transform .15s,background .15s,border-color .15s,color .15s;}
 .btn:active{transform:scale(.98);}
-.btn-primary{background:var(--orange);color:#161006;width:100%;}
+.btn-primary{background:var(--acc);color:var(--acc-ink);width:100%;}
 @media(hover:hover){.btn-primary:hover{background:var(--orange-hi);}}
 .btn-primary:disabled{opacity:.45;cursor:not-allowed;}
 .btn-secondary{background:var(--card);border:1px solid var(--line);color:var(--text);}
@@ -56,7 +56,7 @@ select option{background:var(--card);}
 .btn-icon{background:var(--card2);border:1px solid var(--line);border-radius:8px;color:var(--text);cursor:pointer;font-size:15px;padding:8px 11px;transition:all .15s;}
 @media(hover:hover){.btn-icon:hover{border-color:var(--orange);color:var(--orange);}}
 .btn-icon{font-size:12px;}
-#reverse-btn.rev-on{background:var(--orange);color:#161006;border-color:var(--orange);font-weight:700;}
+#reverse-btn.rev-on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:700;}
 
 #notebook-screen{flex-direction:column;}
 .tab-bar{background:var(--bg2);border-bottom:1px solid var(--line);display:flex;padding:0 16px;gap:2px;overflow-x:auto;}
@@ -77,9 +77,9 @@ a.tab-link + a.tab-link{margin-left:0;}
 .deck-list{display:flex;flex-direction:column;gap:2px;flex:1;}
 .deck-item{align-items:center;background:transparent;border:none;border-radius:8px;color:var(--dim);cursor:pointer;display:flex;font-size:13px;gap:8px;padding:9px 10px;text-align:left;transition:all .15s;width:100%;}
 @media(hover:hover){.deck-item:hover{background:var(--card);color:var(--text);}}
-.deck-item.active{background:rgba(255,153,0,.12);color:var(--orange);font-weight:700;}
+.deck-item.active{background:var(--acc-tint);color:var(--orange);font-weight:700;}
 .deck-count{background:var(--card2);border-radius:10px;font-size:11px;margin-left:auto;padding:1px 7px;font-family:var(--disp);}
-.deck-item.active .deck-count{background:rgba(255,153,0,.22);}
+.deck-item.active .deck-count{background:var(--acc-tint);}
 .sidebar-footer{border-top:1px solid var(--line);margin-top:10px;padding-top:10px;}
 .btn-new-deck{align-items:center;background:transparent;border:1px dashed var(--line);border-radius:8px;color:var(--dim);cursor:pointer;display:flex;font-size:13px;gap:6px;justify-content:center;padding:9px;transition:all .15s;width:100%;}
 @media(hover:hover){.btn-new-deck:hover{border-color:var(--orange);color:var(--orange);}}
@@ -98,8 +98,8 @@ a.tab-link + a.tab-link{margin-left:0;}
 .flashcard.flipped .flashcard-inner{transform:rotateY(180deg);}
 .card-front,.card-back{backface-visibility:hidden;border-radius:var(--rs);display:flex;flex-direction:column;height:100%;left:0;padding:16px;position:absolute;top:0;width:100%;}
 .card-front{background:var(--card);border:1px solid var(--line);}
-@media(hover:hover){.flashcard:hover .card-front{border-color:#4A5064;}}
-.card-back{background:linear-gradient(150deg,#323848,#262b37);border:1px solid var(--line);transform:rotateY(180deg);}
+@media(hover:hover){.flashcard:hover .card-front{border-color:var(--dim);}}
+.card-back{background:var(--card2);border:1px solid var(--line);transform:rotateY(180deg);}
 .card-label{font-family:var(--disp);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px;}
 .card-front .card-label{color:var(--orange);}
 .card-back .card-label{color:var(--blue);}
@@ -173,7 +173,7 @@ textarea{resize:vertical;min-height:88px;}
 .sel-cat-label{flex:1;font-size:13px;color:var(--dim);min-width:180px;}
 .sel-cat-label strong{color:var(--text);}
 .qcount-select{width:auto!important;padding:9px 12px!important;font-size:13px!important;}
-.review-bar{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,rgba(255,107,107,.08),rgba(255,153,0,.06));border:1px solid rgba(255,107,107,.35);border-radius:var(--r);padding:14px 18px;margin-bottom:18px;flex-wrap:wrap;}
+.review-bar{display:flex;align-items:center;gap:10px;background:var(--ng-tint);border:1px solid var(--ng);border-radius:var(--r);padding:14px 18px;margin-bottom:18px;flex-wrap:wrap;}
 .review-bar .btn{width:auto;}
 .review-label{flex:1;font-size:13px;min-width:180px;}
 .review-label strong{color:var(--ng);}
@@ -197,25 +197,25 @@ textarea{resize:vertical;min-height:88px;}
 .cmp-table{width:100%;border-collapse:collapse;font-size:12.5px;}
 .cmp-table th,.cmp-table td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;line-height:1.5;}
 .cmp-table th{background:var(--card2);font-weight:700;color:var(--orange);white-space:nowrap;}
-.cmp-table td:first-child{font-weight:700;color:var(--dim);white-space:nowrap;background:rgba(255,255,255,.02);}
+.cmp-table td:first-child{font-weight:700;color:var(--dim);white-space:nowrap;background:var(--card2);}
 .cmp-table-wrap{overflow-x:auto;}
 .vpc-diagram{border:1px dashed var(--line);border-radius:var(--rs);padding:18px;font-size:11.5px;}
 .vpc-box{border-radius:8px;padding:10px 12px;margin:6px 0;}
-.vpc-vpc{border:2px solid var(--blue);background:rgba(56,189,248,.06);}
-.vpc-pub{border:1px solid var(--orange);background:rgba(255,153,0,.08);margin:8px;}
-.vpc-priv{border:1px solid var(--ok);background:rgba(45,212,191,.08);margin:8px;}
+.vpc-vpc{border:2px solid var(--blue);background:var(--blue-tint);}
+.vpc-pub{border:1px solid var(--orange);background:var(--acc-tint);margin:8px;}
+.vpc-priv{border:1px solid var(--ok);background:var(--ok-tint);margin:8px;}
 .vpc-label{font-weight:700;font-family:var(--disp);font-size:10.5px;margin-bottom:6px;}
 .vpc-item{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 10px;margin:3px;font-size:11px;}
 .category-card{background:var(--card);border:1px solid var(--line);border-radius:var(--rs);cursor:pointer;padding:14px 16px;transition:all .2s;position:relative;overflow:hidden;}
 @media(hover:hover){.category-card:hover{border-color:var(--orange);transform:translateY(-2px);}}
-.category-card.active-cat{border-color:var(--orange);background:rgba(255,153,0,.08);}
+.category-card.active-cat{border-color:var(--orange);background:var(--acc-tint);}
 .cat-head{display:flex;align-items:center;gap:9px;margin-bottom:8px;}
 .cat-icon{width:30px;height:30px;flex:none;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;}
 .cat-icon .ico{width:58%;height:58%;}
-.cat-icon.tone-orange{background:linear-gradient(135deg,var(--orange),#E68A00);}
-.cat-icon.tone-blue{background:linear-gradient(135deg,var(--blue),#1D8FD1);}
-.cat-icon.tone-ok{background:linear-gradient(135deg,var(--ok),#12A38F);}
-.cat-icon.tone-ng{background:linear-gradient(135deg,var(--ng),#E14B4B);}
+.cat-icon.tone-orange{background:var(--acc);color:var(--acc-ink);}
+.cat-icon.tone-blue{background:var(--blue);color:var(--blue-ink);}
+.cat-icon.tone-ok{background:var(--ok);color:var(--ok-ink);}
+.cat-icon.tone-ng{background:var(--ng);color:var(--ng-ink);}
 .cat-name{font-family:var(--disp);font-size:13.5px;font-weight:700;flex:1;line-height:1.3;}
 .cat-count{color:var(--dim);font-size:11px;}
 .cat-acc-bar{background:var(--bg);border-radius:3px;height:5px;overflow:hidden;margin-top:6px;}
@@ -235,15 +235,15 @@ textarea{resize:vertical;min-height:88px;}
   white-space:pre-wrap;border-left:3px solid var(--line);padding-left:14px;}
 .quiz-choices{display:flex;flex-direction:column;gap:8px;}
 .quiz-choice{background:var(--card);border:2px solid var(--line);border-radius:var(--rs);cursor:pointer;display:flex;align-items:flex-start;gap:11px;padding:12px 14px;transition:all .18s;text-align:left;width:100%;font-size:13.5px;color:var(--text);line-height:1.55;}
-@media(hover:hover){.quiz-choice:hover:not(:disabled){border-color:var(--orange);background:rgba(255,153,0,.06);}}
+@media(hover:hover){.quiz-choice:hover:not(:disabled){border-color:var(--orange);background:var(--acc-tint);}}
 .quiz-choice:disabled{cursor:default;}
-.quiz-choice.correct{border-color:var(--ok)!important;background:rgba(45,212,191,.1)!important;}
-.quiz-choice.wrong{border-color:var(--ng)!important;background:rgba(255,107,107,.1)!important;}
+.quiz-choice.correct{border-color:var(--ok)!important;background:var(--ok-tint)!important;}
+.quiz-choice.wrong{border-color:var(--ng)!important;background:var(--ng-tint)!important;}
 .choice-letter{background:var(--card2);border-radius:6px;color:var(--dim);font-family:var(--disp);font-weight:700;font-size:12.5px;min-width:27px;height:27px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-.quiz-choice.correct .choice-letter{background:var(--ok);color:#04211C;}
-.quiz-choice.wrong .choice-letter{background:var(--ng);color:#2B0808;}
-.quiz-choice.selected-multi{border-color:var(--orange);background:rgba(255,153,0,.08);}
-.quiz-choice.selected-multi .choice-letter{background:var(--orange);color:#161006;}
+.quiz-choice.correct .choice-letter{background:var(--ok);color:var(--ok-ink);}
+.quiz-choice.wrong .choice-letter{background:var(--ng);color:var(--ng-ink);}
+.quiz-choice.selected-multi{border-color:var(--orange);background:var(--acc-tint);}
+.quiz-choice.selected-multi .choice-letter{background:var(--acc);color:var(--acc-ink);}
 /* ─── 設問の図（SVG）───────────────────────────────────────
    作問ルール第1項により、図が必要な問題はSVGを埋め込む。
    ダーク／ライトどちらでも見えるよう、図側は currentColor と
@@ -262,7 +262,7 @@ textarea{resize:vertical;min-height:88px;}
   font-size:13px;line-height:1.85;white-space:pre;tab-size:2;}
 .pc-blank{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:21px;
   padding:0 7px;margin:0 2px;border:1px solid var(--orange);border-radius:5px;
-  background:rgba(255,153,0,.14);color:var(--orange);font-weight:700;font-size:12px;
+  background:var(--acc-tint);color:var(--orange);font-weight:700;font-size:12px;
   vertical-align:middle;}
 /* 〔プログラム〕〔解答群〕などの小見出しと、前提条件の注記 */
 .pseudo-label{font-family:var(--disp);font-size:11.5px;font-weight:700;color:var(--dim);
@@ -284,7 +284,7 @@ textarea{resize:vertical;min-height:88px;}
 .progress-fill{background:var(--orange);border-radius:4px;height:100%;transition:width .4s;}
 .study-card-wrap{perspective:1400px;margin-bottom:20px;}
 .study-card{background:var(--card);border:1px solid var(--line);border-radius:20px;cursor:pointer;height:340px;padding:26px 30px;position:relative;transition:transform .5s cubic-bezier(.4,.2,.2,1),box-shadow .3s;transform-style:preserve-3d;}
-@media(hover:hover){.study-card:hover{box-shadow:0 14px 44px rgba(0,0,0,.45);}}
+@media(hover:hover){.study-card:hover{box-shadow:var(--shadow);}}
 .study-card.flipped{transform:rotateY(180deg);}
 /* ラベル（用語／意味）は常に上端に固定し、本文はその下の残り空間で
    中央寄せする（グリッドの1fr行）。以前はflexの単純中央寄せだったため、
@@ -292,7 +292,7 @@ textarea{resize:vertical;min-height:88px;}
 .study-face{backface-visibility:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
   align-items:center;justify-items:center;height:100%;position:absolute;text-align:center;
   width:calc(100% - 60px);row-gap:6px;}
-.study-back{background:linear-gradient(150deg,#343a4a,#262b37);border-radius:20px;left:0;padding:26px 30px;top:0;transform:rotateY(180deg);width:100%;}
+.study-back{background:var(--card);border-radius:20px;left:0;padding:26px 30px;top:0;transform:rotateY(180deg);width:100%;}
 .study-label{align-self:start;font-family:var(--disp);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;}
 .study-front .study-label{color:var(--orange);}
 .study-back .study-label{color:var(--blue);}
@@ -301,7 +301,7 @@ textarea{resize:vertical;min-height:88px;}
 .study-tap-hint{align-self:end;color:var(--dim);font-size:11.5px;}
 .study-controls{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:14px;}
 .btn-study{align-items:center;border:none;border-radius:12px;cursor:pointer;display:flex;font-family:var(--body);font-weight:700;font-size:14px;gap:7px;padding:12px 22px;transition:all .2s;}
-.btn-know{background:var(--ok);color:#04211C;}
+.btn-know{background:var(--ok);color:var(--ok-ink);}
 @media(hover:hover){.btn-know:hover{filter:brightness(1.12);transform:translateY(-2px);}}
 .btn-again{background:var(--card2);border:1px solid var(--line);color:var(--text);}
 @media(hover:hover){.btn-again:hover{border-color:var(--orange);}}
@@ -315,9 +315,9 @@ textarea{resize:vertical;min-height:88px;}
 .result-card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);max-width:400px;padding:38px;text-align:center;width:100%;animation:pop .4s ease;}
 .result-emoji{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;color:#fff;}
 .result-emoji .ico{width:54%;height:54%;}
-.result-emoji.tone-ok{background:linear-gradient(135deg,var(--ok),#12A38F);}
-.result-emoji.tone-orange{background:linear-gradient(135deg,var(--orange),#E68A00);}
-.result-emoji.tone-ng{background:linear-gradient(135deg,var(--ng),#E14B4B);}
+.result-emoji.tone-ok{background:var(--ok);color:var(--ok-ink);}
+.result-emoji.tone-orange{background:var(--acc);color:var(--acc-ink);}
+.result-emoji.tone-ng{background:var(--ng);color:var(--ng-ink);}
 .result-title{font-family:var(--disp);font-size:23px;font-weight:700;margin-bottom:4px;}
 .result-sub{color:var(--dim);margin-bottom:22px;font-size:13.5px;}
 .result-ring{margin:0 auto 22px;position:relative;width:110px;height:110px;}
@@ -329,7 +329,7 @@ textarea{resize:vertical;min-height:88px;}
 .rb-lbl{color:var(--dim);font-size:10.5px;}
 .result-actions{display:flex;flex-direction:column;gap:8px;}
 
-.modal-overlay{align-items:center;background:rgba(8,14,26,.85);display:none;inset:0;justify-content:center;position:fixed;z-index:200;backdrop-filter:blur(4px);padding:16px;}
+.modal-overlay{align-items:center;background:rgba(15,18,25,.55);display:none;inset:0;justify-content:center;position:fixed;z-index:200;backdrop-filter:blur(4px);padding:16px;}
 .modal-overlay.open{display:flex;}
 .modal{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:26px;width:100%;max-width:440px;animation:pop .25s ease;}
 .modal-title{font-family:var(--disp);font-size:17px;font-weight:700;margin-bottom:16px;}
@@ -370,15 +370,15 @@ textarea{resize:vertical;min-height:88px;}
 .fc-chips{margin-bottom:12px;}
 .fc-toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:14px;}
 .fc-toolbar .btn-icon{font-size:12.5px;}
-#reverse-btn.rev-on,.btn-icon.rev-on{background:var(--orange);color:#161006;border-color:var(--orange);font-weight:700;}
-.btn-icon.weak-on{background:var(--ng);color:#2B0808;border-color:var(--ng);font-weight:700;}
+#reverse-btn.rev-on,.btn-icon.rev-on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:700;}
+.btn-icon.weak-on{background:var(--ng);color:var(--ng-ink);border-color:var(--ng);font-weight:700;}
 .fc-divider{border:none;border-top:1px solid var(--line);margin:16px 0;}
 /* 「その他の操作」メニュー（シャッフル・反転・追加・非表示カード）。
    以前は専用の3分割バー＋下部リンクとして常時表示していたが、縦に長くなり
    すぎるため（PC・スマホとも）、右上の ⋮ ボタンに畳んだ（CLAUDE.md該当なし・2026-08-17）。 */
 .fc-menu-wrap{position:relative;flex:none;}
 .fc-menu{position:absolute;right:0;top:calc(100% + 6px);min-width:215px;background:var(--card2);
-  border:1px solid var(--line);border-radius:var(--rs);box-shadow:0 10px 30px rgba(0,0,0,.4);
+  border:1px solid var(--line);border-radius:var(--rs);box-shadow:var(--shadow);
   z-index:60;display:none;overflow:hidden;padding:4px;}
 .fc-menu.open{display:block;animation:fadeIn .15s ease;}
 .fc-menu-item{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;background:none;
@@ -417,11 +417,11 @@ textarea{resize:vertical;min-height:88px;}
 .ord-num{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;
   background:var(--card2);border:1px solid var(--line);color:var(--dim);font-size:12px;font-weight:700;}
 .ord-opt.picked{border-color:var(--orange);background:var(--card2);}
-.ord-opt.picked .ord-num{background:var(--orange);border-color:var(--orange);color:#161006;}
+.ord-opt.picked .ord-num{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);}
 .ord-opt.ok{border-color:var(--ok);}
-.ord-opt.ok .ord-num{background:var(--ok);border-color:var(--ok);color:#04201C;}
+.ord-opt.ok .ord-num{background:var(--ok);border-color:var(--ok);color:var(--ok-ink);}
 .ord-opt.ng{border-color:var(--ng);}
-.ord-opt.ng .ord-num{background:var(--ng);border-color:var(--ng);color:#2B0808;}
+.ord-opt.ng .ord-num{background:var(--ng);border-color:var(--ng);color:var(--ng-ink);}
 
 /* --- マッチング問題（14-2節） --- */
 /* 左の設問をタップ → 右の選択肢をタップ、で対応が繋がる方式 */
@@ -432,15 +432,15 @@ textarea{resize:vertical;min-height:88px;}
   font-size:13.5px;line-height:1.65;padding:12px 13px;margin-bottom:9px;transition:all .15s;}
 @media(hover:hover){.mt-item:hover:not(:disabled){border-color:var(--orange);}}
 .mt-item:disabled{cursor:default;}
-.mt-item.active{border-color:var(--orange);background:var(--card2);box-shadow:0 0 0 2px rgba(255,153,0,.22);}
+.mt-item.active{border-color:var(--orange);background:var(--card2);box-shadow:0 0 0 2px var(--acc-tint);}
 .mt-item.paired{background:var(--card2);}
 .mt-badge{flex:0 0 auto;min-width:22px;height:22px;padding:0 6px;border-radius:11px;display:grid;place-items:center;
   background:var(--card2);border:1px solid var(--line);color:var(--dim);font-size:11px;font-weight:700;}
-.mt-item.paired .mt-badge{background:var(--blue);border-color:var(--blue);color:#04202B;}
+.mt-item.paired .mt-badge{background:var(--blue);border-color:var(--blue);color:var(--blue-ink);}
 .mt-item.ok{border-color:var(--ok);}
-.mt-item.ok .mt-badge{background:var(--ok);border-color:var(--ok);color:#04201C;}
+.mt-item.ok .mt-badge{background:var(--ok);border-color:var(--ok);color:var(--ok-ink);}
 .mt-item.ng{border-color:var(--ng);}
-.mt-item.ng .mt-badge{background:var(--ng);border-color:var(--ng);color:#2B0808;}
+.mt-item.ng .mt-badge{background:var(--ng);border-color:var(--ng);color:var(--ng-ink);}
 .mt-hint{color:var(--dim);font-size:12.5px;text-align:center;margin-bottom:4px;}
 @media(max-width:480px){
   .mt-grid{gap:8px;}
@@ -564,7 +564,7 @@ textarea{resize:vertical;min-height:88px;}
 .study-sec-sub{font-family:var(--body);font-size:11.5px;font-weight:400;color:var(--dim);}
 .quest-list{display:flex;flex-direction:column;gap:6px;}
 .quest-row{display:grid;grid-template-columns:22px 1fr auto;grid-template-rows:auto auto;align-items:center;gap:4px 8px;background:var(--card);border:1px solid var(--line);border-radius:var(--rs);padding:9px 12px;}
-.quest-check{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#161006;}
+.quest-check{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--acc-ink);}
 .quest-row.done .quest-check{background:var(--ok);border-color:var(--ok);}
 .quest-row.done .quest-label{color:var(--dim);}
 .quest-label{font-size:13.5px;font-weight:700;}
@@ -577,9 +577,9 @@ textarea{resize:vertical;min-height:88px;}
 .study-act{background:var(--card);border:1px solid var(--line);border-radius:var(--r);color:var(--text);cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px 16px;text-align:left;font-family:var(--body);transition:border-color .15s,transform .15s;}
 @media(hover:hover){.study-act:hover:not(:disabled){border-color:var(--orange);transform:translateY(-1px);}}
 .study-act:disabled{opacity:.45;cursor:not-allowed;}
-.study-act.primary{background:var(--orange);border-color:var(--orange);color:#161006;}
-.study-act.primary .study-act-sub{color:rgba(22,16,6,.72);}
-.study-act.boss{border-color:rgba(255,107,107,.45);}
+.study-act.primary{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);}
+.study-act.primary .study-act-sub{color:var(--acc-ink);}
+.study-act.boss{border-color:var(--ng);}
 .study-act-title{font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px;}
 .study-act-sub{font-size:11.5px;color:var(--dim);}
 .study-count{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:10px;font-size:12.5px;color:var(--dim);}
@@ -595,16 +595,16 @@ textarea{resize:vertical;min-height:88px;}
 .mastery-name{font-size:13px;font-weight:700;}
 .mastery-bar{position:relative;height:10px;background:var(--card2);border-radius:5px;overflow:hidden;}
 .mastery-seen,.mastery-solid{position:absolute;left:0;top:0;bottom:0;border-radius:5px;}
-.mastery-seen{background:rgba(56,189,248,.35);}
+.mastery-seen{background:var(--blue-tint);}
 .mastery-solid{background:var(--ok);}
 .mastery-num{grid-column:2;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;}
 .study-legend{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--dim);margin-top:8px;flex-wrap:wrap;}
 .study-legend span{display:inline-block;width:10px;height:10px;border-radius:2px;}
-.lg-solid{background:var(--ok);} .lg-seen{background:rgba(56,189,248,.35);margin-left:8px;}
+.lg-solid{background:var(--ok);} .lg-seen{background:var(--blue-tint);margin-left:8px;}
 .study-badge{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:10px;margin-left:4px;vertical-align:1px;}
-.study-badge.new{background:rgba(56,189,248,.18);color:var(--blue);}
-.study-badge.due{background:rgba(45,212,191,.16);color:var(--ok);}
-.study-badge.boss{background:rgba(255,107,107,.16);color:var(--ng);}
+.study-badge.new{background:var(--blue-tint);color:var(--blue);}
+.study-badge.due{background:var(--ok-tint);color:var(--ok);}
+.study-badge.boss{background:var(--ng-tint);color:var(--ng);}
 .study-fc-term{font-family:var(--disp);font-size:clamp(22px,6vw,30px);font-weight:700;line-height:1.3;text-align:center;margin:18px 0 6px;white-space:pre-wrap;}
 .study-fc-def{border-top:1px solid var(--line);margin-top:14px;padding-top:14px;font-size:14.5px;line-height:1.8;white-space:pre-wrap;}
 .study-fc-hint{text-align:center;color:var(--dim);font-size:12px;}
@@ -629,17 +629,17 @@ textarea{resize:vertical;min-height:88px;}
 .drill-lv{background:var(--card);border:1.5px solid var(--line);border-radius:var(--rs);color:var(--text);cursor:pointer;padding:9px 4px 7px;display:flex;flex-direction:column;align-items:center;gap:1px;font-family:var(--body);}
 .drill-lv-name{font-size:13px;font-weight:700;white-space:nowrap;}
 .drill-lv-clr{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;}
-.drill-lv.lv1.on{border-color:var(--ok);background:rgba(45,212,191,.12);}
-.drill-lv.lv2.on{border-color:var(--blue);background:rgba(56,189,248,.12);}
-.drill-lv.lv3.on{border-color:var(--orange);background:rgba(255,153,0,.12);}
-.drill-lv.lv4.on{border-color:var(--ng);background:rgba(255,107,107,.14);}
+.drill-lv.lv1.on{border-color:var(--ok);background:var(--ok-tint);}
+.drill-lv.lv2.on{border-color:var(--blue);background:var(--blue-tint);}
+.drill-lv.lv3.on{border-color:var(--orange);background:var(--acc-tint);}
+.drill-lv.lv4.on{border-color:var(--ng);background:var(--ng-tint);}
 .drill-lv-desc{font-size:12.5px;margin:8px 2px 0;}
 .drill-acts{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-top:14px;}
 .drill-field{font-size:11.5px;font-weight:700;color:var(--dim);margin:14px 0 6px;letter-spacing:.04em;}
 .drill-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;}
 .drill-theme{background:var(--card);border:1px solid var(--line);border-radius:var(--rs);color:var(--text);cursor:pointer;padding:9px 12px;text-align:left;display:flex;flex-direction:column;gap:3px;font-family:var(--body);transition:border-color .15s;}
 @media(hover:hover){.drill-theme:hover{border-color:var(--orange);}}
-.drill-theme.clr{border-color:rgba(45,212,191,.5);}
+.drill-theme.clr{border-color:var(--ok);}
 .drill-theme-name{font-size:13.5px;font-weight:700;line-height:1.35;}
 .drill-star{color:var(--orange);margin-right:3px;}
 .drill-theme-meta{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;}
@@ -655,11 +655,11 @@ textarea{resize:vertical;min-height:88px;}
 .drill-count{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums;}
 .drill-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0 10px;}
 .drill-tag{font-size:11px;font-weight:700;padding:2px 9px;border-radius:10px;background:var(--card2);color:var(--dim);}
-.drill-tag.lv1{background:rgba(45,212,191,.16);color:var(--ok);}
-.drill-tag.lv2{background:rgba(56,189,248,.16);color:var(--blue);}
-.drill-tag.lv3{background:rgba(255,153,0,.16);color:var(--orange);}
-.drill-tag.lv4{background:rgba(255,107,107,.16);color:var(--ng);}
-.drill-tag.again{background:rgba(255,153,0,.16);color:var(--orange);}
+.drill-tag.lv1{background:var(--ok-tint);color:var(--ok);}
+.drill-tag.lv2{background:var(--blue-tint);color:var(--blue);}
+.drill-tag.lv3{background:var(--acc-tint);color:var(--orange);}
+.drill-tag.lv4{background:var(--ng-tint);color:var(--ng);}
+.drill-tag.again{background:var(--acc-tint);color:var(--orange);}
 .drill-timer{margin-left:auto;font-family:var(--disp);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;}
 .drill-timer.over{color:var(--ng);}
 .drill-stem{font-size:15.5px;line-height:1.75;}
@@ -685,12 +685,12 @@ textarea{resize:vertical;min-height:88px;}
 .drill-key{background:var(--card);border:1px solid var(--line);border-radius:var(--rs);color:var(--text);cursor:pointer;font-family:var(--disp);font-size:21px;font-weight:700;min-height:52px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;}
 .drill-key:active{background:var(--card2);transform:scale(.97);}
 .drill-key.fn{color:var(--dim);font-size:18px;}
-.drill-key.go{background:var(--orange);border-color:var(--orange);color:#161006;font-family:var(--body);font-size:16px;}
+.drill-key.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-family:var(--body);font-size:16px;}
 .drill-giveup{background:none;border:none;color:var(--dim);cursor:pointer;display:block;font-size:12px;margin:10px auto 0;text-decoration:underline;font-family:var(--body);}
 
 .drill-verdict{border-radius:var(--rs);padding:12px 14px;margin-top:12px;border:1.5px solid;}
-.drill-verdict.ok{border-color:var(--ok);background:rgba(45,212,191,.1);}
-.drill-verdict.ng{border-color:var(--ng);background:rgba(255,107,107,.1);}
+.drill-verdict.ok{border-color:var(--ok);background:var(--ok-tint);}
+.drill-verdict.ng{border-color:var(--ng);background:var(--ng-tint);}
 .drill-verdict-head{font-size:17px;font-weight:700;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;}
 .drill-verdict.ok .drill-verdict-head{color:var(--ok);}
 .drill-verdict.ng .drill-verdict-head{color:var(--ng);}
@@ -734,16 +734,16 @@ textarea{resize:vertical;min-height:88px;}
 .fcp-sec{font-size:12px;font-weight:700;color:var(--dim);margin:18px 0 8px;letter-spacing:.04em;}
 .fcp-quick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
 .fcp-chip{background:var(--card);border:1.5px solid var(--line);border-radius:20px;color:var(--text);cursor:pointer;font-family:var(--body);font-size:13px;font-weight:700;padding:7px 14px;display:inline-flex;align-items:center;gap:5px;}
-.fcp-chip.on{border-color:var(--orange);background:rgba(255,153,0,.14);color:var(--orange);}
-.fcp-chip.weak.on{border-color:var(--ng);background:rgba(255,107,107,.14);color:var(--ng);}
+.fcp-chip.on{border-color:var(--orange);background:var(--acc-tint);color:var(--orange);}
+.fcp-chip.weak.on{border-color:var(--ng);background:var(--ng-tint);color:var(--ng);}
 .fcp-chip:disabled{opacity:.4;cursor:not-allowed;}
 .fcp-list{display:flex;flex-direction:column;gap:6px;}
 .fcp-list.dim{opacity:.45;}
 .fcp-row{display:grid;grid-template-columns:24px 1fr auto;grid-template-rows:auto auto auto;gap:3px 10px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:var(--rs);color:var(--text);cursor:pointer;font-family:var(--body);padding:10px 13px;text-align:left;transition:border-color .15s;}
-@media(hover:hover){.fcp-row:hover{border-color:rgba(255,153,0,.6);}}
-.fcp-row.on{border-color:var(--orange);background:rgba(255,153,0,.08);}
-.fcp-check{grid-row:1 / 4;width:22px;height:22px;border-radius:6px;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#161006;}
-.fcp-row.on .fcp-check{background:var(--orange);border-color:var(--orange);}
+@media(hover:hover){.fcp-row:hover{border-color:var(--orange);}}
+.fcp-row.on{border-color:var(--orange);background:var(--acc-tint);}
+.fcp-check{grid-row:1 / 4;width:22px;height:22px;border-radius:6px;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--acc-ink);}
+.fcp-row.on .fcp-check{background:var(--acc);border-color:var(--acc);}
 .fcp-name{font-size:14px;font-weight:700;line-height:1.35;}
 .fcp-count{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums;}
 .fcp-bar{grid-column:2 / 4;height:5px;background:var(--card2);border-radius:3px;overflow:hidden;display:flex;}
@@ -760,7 +760,7 @@ textarea{resize:vertical;min-height:88px;}
 .fcp{padding-bottom:150px;}
 .fcp .fcp-start{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;flex-direction:column;gap:8px;
   padding:12px max(14px, calc((100vw - 680px) / 2)) calc(12px + env(safe-area-inset-bottom));
-  background:var(--bg2);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.35);}
+  background:var(--bg2);border-top:1px solid var(--line);box-shadow:0 -6px 18px -12px rgba(0,0,0,.35);}
 .fcp-start{display:flex;flex-direction:column;gap:8px;margin-top:20px;}
 .fcp-start .btn{width:100%;font-size:15px;padding:13px 20px;}
 .fcp-start .btn-secondary{padding:9px 20px;font-size:13px;}
@@ -808,8 +808,8 @@ textarea{resize:vertical;min-height:88px;}
 /* 1周の中の わからない／わかる の数（Quizlet の左右カウンタ） */
 .fcs-counts{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
 .fcs-cnt{min-width:38px;text-align:center;font-family:var(--disp);font-weight:700;font-size:14px;border-radius:14px;padding:2px 10px;border:1.5px solid;}
-.fcs-cnt.ng{color:var(--ng);border-color:rgba(255,107,107,.5);}
-.fcs-cnt.ok{color:var(--ok);border-color:rgba(45,212,191,.5);}
+.fcs-cnt.ng{color:var(--ng);border-color:var(--ng);}
+.fcs-cnt.ok{color:var(--ok);border-color:var(--ok);}
 .fcs-undo{font-size:18px;}
 .fcs-undo:disabled{opacity:.3;cursor:not-allowed;}
 
@@ -827,13 +827,13 @@ textarea{resize:vertical;min-height:88px;}
   /* 問題の途中：「次の問題」を画面下に固定（解説を読みながら親指で押せる） */
   .quiz-session{padding-bottom:84px;}
   .quiz-nav{position:fixed;left:0;right:0;bottom:0;z-index:50;margin:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
-    background:var(--bg2);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.35);}
+    background:var(--bg2);border-top:1px solid var(--line);box-shadow:0 -6px 18px -12px rgba(0,0,0,.35);}
   .quiz-nav{gap:8px;}
   .quiz-nav .btn{flex:1;width:auto!important;padding:14px 16px;font-size:15px;}
   .quiz-nav .btn-secondary{flex:0 0 auto;}
   .drill-q{padding-bottom:84px;}
   .drill-next{position:fixed;left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:50;width:auto!important;
-    padding:14px 20px;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.45);}
+    padding:14px 20px;font-size:15px;box-shadow:var(--shadow);}
   /* 選択肢は押しやすく */
   .quiz-choice{padding:14px 14px;font-size:14px;}
   .study-fc{touch-action:pan-y;}
@@ -866,7 +866,7 @@ html{-webkit-text-size-adjust:100%;touch-action:manipulation;background:var(--bg
 @media(hover:none){
   .btn:active,.btn-study:active,.btn-prev:active:not(:disabled),.btn-icon:active,.tag-btn:active,.study-act:active:not(:disabled),
   .fcp-row:active,.drill-theme:active,.category-card:active,.calc-item:active,.cat-btn:active:not(:disabled),.drill-key:active{transform:scale(.97);filter:brightness(1.12);}
-  .quiz-choice:active:not(:disabled),.ord-opt:active:not(:disabled),.mt-item:active:not(:disabled){border-color:var(--orange);background:rgba(255,153,0,.08);}
+  .quiz-choice:active:not(:disabled),.ord-opt:active:not(:disabled),.mt-item:active:not(:disabled){border-color:var(--orange);background:var(--acc-tint);}
   .btn,.btn-study,.quiz-choice,.fcp-row,.drill-theme,.study-act,.drill-key{transition-duration:.08s;}
 }
 /* ホーム画面版：下のホームバーに重ならないように */
@@ -879,3 +879,181 @@ html.standalone .app{padding-bottom:env(safe-area-inset-bottom);}
 /* 弱点診断：そのカテゴリだけを練習するボタン（2026-12-22） */
 .weak-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .weak-acts .btn{font-size:12.5px;padding:6px 12px}
+
+/* ============================================================
+   2026-12-28 見た目の作り直し「問題集の表紙と答案用紙」
+   色は theme.css のトークンだけを使う。ここでは形・文字・面の重なりを決める。
+   単語帳は色・文字・面だけを変え、大きさ・位置・動きは上の定義のまま（変えない約束）。
+   ============================================================ */
+body{font-feature-settings:"palt" 0;}
+/* 数字と略号は詰まった数字の書体（受験票・時刻表の数字） */
+.os-num,.stat-num,.result-pct,.rb-num,.fc-counter,.fc-stats,.deck-count,.quest-num,.drill-display,.drill-key,
+.drill-timer,.drill-result-score,.fcp-done-nums b,.fcs-cnt,.calc-acc,.drill-ans b,.cat-acc-text,.fcp-total,.drill-count,
+.mastery-num,.fcp-count,.fcp-sub,.cat-count,.drill-lv-clr,.drill-theme-meta,.q-num,.qsess-header{font-family:var(--num);font-variant-numeric:tabular-nums;}
+.os-num,.rb-num,.stat-num{font-weight:800;}
+.drill-key{font-weight:700;font-size:24px;}
+.drill-display{font-size:32px;font-weight:700;}
+
+/* ── ヘッダー：資格の表紙の色の帯 ── */
+header{background:var(--acc);color:var(--acc-ink);border-bottom:0;}
+.logo{font-family:var(--body);font-weight:900;letter-spacing:0;}
+.logo span{color:inherit;}
+.logo-icon{background:var(--acc-ink);color:var(--acc);border-radius:6px;box-shadow:none;}
+.sync-indicator{color:var(--acc-ink);}
+.sync-dot{box-shadow:0 0 0 2px var(--acc-ink);}
+header .btn-icon{background:transparent;border-color:currentColor;color:inherit;}
+
+/* ── タブの列：開いているタブは鉛筆の黒＋表紙の色の下線 ── */
+.tab-bar{background:var(--bg2);}
+.tab-btn{color:var(--dim);}
+.tab-btn.active{color:var(--text);border-bottom-color:var(--orange);}
+@media(hover:hover){.tab-btn:hover{color:var(--text);}}
+
+/* ── 面：答案用紙は白、罫線は細く。影は紙1枚ぶんだけ ── */
+.category-card,.quiz-card,.cs-card,.os-chip,.study-act,.calc-item,.drill-theme,.fcp-row,.quest-row,.quiz-start-bar,
+.notebook-info,.result-card,.modal,.drill-steps,.drill-lv,.ord-opt,.mt-item{background:var(--card);border-color:var(--line);}
+.quiz-card,.cs-card,.result-card,.quiz-start-bar{box-shadow:var(--shadow);}
+.sidebar{background:var(--bg);}
+.category-card.active-cat{border-color:var(--orange);background:var(--acc-tint);box-shadow:inset 4px 0 0 var(--orange);}
+@media(hover:hover){.category-card:hover{transform:none;border-color:var(--orange);}}
+.cat-acc-bar{background:var(--card2);height:6px;}
+.quiz-home-title{font-family:var(--body);font-weight:900;font-size:22px;}
+.quiz-home-sub{font-size:12.5px;line-height:1.75;}
+.content-title,.cs-card h3,.modal-title,.result-title,.empty-title,.wiz-title,.drill-hero-title,.fcp-title,.fcp-done-title,
+.study-sec-title,.cat-name{font-family:var(--body);font-weight:900;}
+.card-label,.study-label,.quiz-cat-tag,.sidebar-title,label{letter-spacing:.04em;text-transform:none;}
+.quiz-cat-tag{color:var(--orange);font-size:12px;}
+input[type="text"],textarea,select{background:var(--card);}
+
+/* ── ボタン：主役は表紙の色の塗り、脇役は鉛筆の線 ── */
+.btn-primary{background:var(--acc);color:var(--acc-ink);}
+@media(hover:hover){.btn-primary:hover{background:var(--acc);filter:brightness(.93);}}
+.btn-secondary{background:var(--card);border:1px solid var(--text);color:var(--text);}
+@media(hover:hover){.btn-secondary:hover{border-color:var(--orange);color:var(--orange);}}
+.btn-icon{background:var(--card);}
+.tag-btn{background:var(--card);color:var(--text);}
+.tag-btn.selected{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);}
+
+/* ── 問題を解く画面：色と文字だけ。選択肢の記号はマークシートの楕円 ── */
+.quiz-question{font-weight:700;letter-spacing:.01em;}
+.quiz-choice{background:var(--card);}
+@media(hover:hover){.quiz-choice:hover:not(:disabled){border-color:var(--orange);background:var(--acc-tint);}}
+.choice-letter{background:transparent;border:1.5px solid var(--oval);border-radius:50%;color:var(--text);min-width:24px;width:24px;height:30px;font-family:var(--body);}
+.quiz-choice.correct{background:var(--ok-tint)!important;}
+.quiz-choice.wrong{background:var(--ng-tint)!important;}
+.quiz-choice.correct .choice-letter{border-color:var(--ok);}
+.quiz-choice.wrong .choice-letter{border-color:var(--ng);}
+.quiz-choice.selected-multi{border-color:var(--orange);background:var(--acc-tint);}
+.quiz-choice.selected-multi .choice-letter{border-color:var(--acc);}
+.quiz-explain{background:var(--bg);border-left:3px solid var(--blue);color:var(--text);}
+.pseudo-code{background:var(--bg);border-left-color:var(--orange);}
+.pc-blank{background:var(--hl);color:#1b2130;border-color:#1b2130;}
+.q-prog-bar,.progress-bar,.fcs-prog,.drill-prog,.quest-bar,.mastery-bar{background:var(--card2);}
+.q-prog-fill,.progress-fill,.fcs-prog div,.drill-prog div{background:var(--orange);}
+.review-bar{background:var(--ng-tint);border-color:var(--ng);}
+.review-bar.info{background:var(--card);border-color:var(--blue);}
+.cmp-table th{background:var(--card2);color:var(--text);}
+.kbd-hint kbd{background:var(--card);font-family:var(--num);}
+
+/* ── 単語帳：表は表紙の色、裏は白い紙（大きさ・位置・動きは変えない） ── */
+.study-card{background:var(--acc);color:var(--acc-ink);border-color:transparent;border-radius:var(--r);}
+.study-front .study-label,.study-front .study-tap-hint{color:var(--acc-ink);}
+.study-front .study-label{font-weight:700;}
+.study-back{background:var(--card);color:var(--text);border-radius:var(--r);border-left:6px solid var(--acc);}
+.study-back .study-label{color:var(--orange);font-weight:700;}
+.study-term{font-family:var(--body);font-weight:900;}
+@media(hover:hover){.study-card:hover{box-shadow:var(--shadow);}}
+.btn-know{background:var(--ok);color:var(--ok-ink);}
+.btn-again{background:var(--card);border-color:var(--text);box-shadow:inset 0 0 0 1px var(--text);color:var(--text);}
+.btn-prev{background:var(--card);}
+.fcs-cnt{background:var(--card);}
+.swipe-tag{background:var(--card);}
+.fcp-row.on{border-color:var(--orange);background:var(--acc-tint);}
+.fcp-check{border-color:var(--oval);}
+.fcp-chip{background:var(--card);}
+.fcp-chip.on{border-color:var(--orange);background:var(--acc-tint);color:var(--text);}
+.fcp-seg{background:var(--card2);border-color:var(--card2);}
+.fcp-seg button.on{background:var(--card);color:var(--text);box-shadow:inset 0 0 0 1.5px var(--orange);}
+.flashcard .card-front{background:var(--card);}
+.card-front .card-label{color:var(--orange);}
+.card-back .card-label{color:var(--blue);}
+
+/* ── マークシートの楕円（進み具合） ── */
+.ovals{display:inline-flex;gap:3px;color:var(--orange);flex:none;}
+.ovals i{display:block;width:8px;height:13px;border-radius:50%;border:1.5px solid var(--oval);}
+.ovals i.f{background:currentColor;border-color:currentColor;}
+
+/* ── タブの入口：進み具合と弱い分野 ── */
+.home-prog{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin:0 0 14px;box-shadow:var(--shadow);}
+.hp-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.hp-num{display:flex;align-items:baseline;gap:6px;}
+.hp-num b{font-family:var(--num);font-size:40px;font-weight:800;line-height:1;color:var(--orange);}
+.hp-num span{font-size:13px;color:var(--dim);font-weight:700;}
+.home-prog .ovals i{width:10px;height:16px;}
+.hp-stats{display:flex;gap:16px;font-size:13px;color:var(--dim);margin-top:6px;}
+.hp-stats b{font-family:var(--num);font-size:18px;font-weight:800;}
+.hp-weak{display:flex;align-items:center;flex-wrap:wrap;gap:6px;border-top:1px solid var(--line);margin-top:10px;padding-top:10px;}
+.hp-weak-lbl{font-size:12px;font-weight:900;color:var(--ng);margin-right:2px;}
+.hp-weak-btn{background:var(--card);border:1.5px solid var(--ng);color:var(--text);border-radius:99px;font:700 12.5px/1.3 var(--body);padding:4px 11px;cursor:pointer;}
+.hp-weak-btn b{font-family:var(--num);color:var(--ng);font-size:14px;}
+.hp-weak-btn.on{background:var(--ng-tint);}
+.hp-none{font-size:12.5px;color:var(--dim);}
+
+/* ── 今日の学習：クエストの答案用紙＋始める ── */
+.sh-sheet{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow);}
+.sh-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;}
+.sh-title{font-weight:900;font-size:20px;line-height:1.3;}
+.sh-sub{font-size:12.5px;color:var(--dim);}
+.sh-sub b{font-family:var(--num);font-size:15px;}
+.sh-streak{text-align:right;line-height:1;flex:none;}
+.sh-streak b{font-family:var(--num);font-size:46px;font-weight:800;color:var(--orange);}
+.sh-streak small{display:block;font-size:12px;color:var(--dim);margin-top:2px;}
+.sh-quests{display:grid;gap:9px;margin-top:12px;}
+.sq-row{display:grid;grid-template-columns:minmax(0,1fr) auto 3.2em;align-items:center;gap:10px;font-size:13.5px;font-weight:700;}
+.sq-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.sq-check{color:var(--ok);margin-right:4px;}
+.sq-row.done .sq-label{color:var(--dim);}
+.sq-row.done .ovals{color:var(--ok);}
+.sq-num{font-family:var(--num);font-size:17px;font-weight:700;text-align:right;}
+.study-home .study-actions{margin-top:12px;}
+.study-act.primary{box-shadow:var(--shadow);}
+.study-act.primary .study-act-title{font-size:17px;font-weight:900;}
+.study-act.boss{border-color:var(--ng);}
+.study-how{margin-top:12px;}
+@media(max-width:680px){
+  .study-home{padding-bottom:92px;}
+  /* 始めるは親指の届く画面下に固定（問題の「次へ」と同じ作法） */
+  .study-home .study-act.primary{position:fixed;left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:50;
+    flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:16px 16px;box-shadow:0 8px 24px -8px rgba(0,0,0,.45);}
+  .study-home .study-act.primary .study-act-sub{text-align:right;font-weight:700;}
+  .sq-row{grid-template-columns:minmax(0,1fr) auto 2.8em;gap:8px;}
+}
+@media(max-width:360px){ .sq-row .ovals i{width:6px;height:11px;} .sq-row .ovals{gap:2px;} }
+
+/* ── 計算タブ・今日の学習の部品 ── */
+.drill-lv.on{background:var(--acc-tint);}
+.drill-star{color:var(--orange);}
+.drill-hint{background:var(--bg);}
+.drill-memo{background:var(--card);}
+.drill-display{background:var(--card);}
+.mastery-solid,.lg-solid{background:var(--ok);}
+.study-badge.new{background:var(--blue-tint);color:var(--text);}
+.toast{background:var(--text);color:var(--bg);border-color:var(--text);}
+.toast.success{background:var(--ok);color:var(--ok-ink);border-color:var(--ok);}
+.toast.error{background:var(--ng);color:var(--ng-ink);border-color:var(--ng);}
+@media(max-width:680px){
+  .study-home .study-act.primary .study-act-title{white-space:nowrap;font-size:16px;}
+  .study-home .study-act.primary .study-act-sub{white-space:nowrap;}
+  .study-home .study-act.primary .sub-more{display:none;}
+}
+/* 裏面はカードいっぱいに（スマホでは .study-face の幅指定が後から効いて40px細くなり、表の色がはみ出して見えた） */
+.study-card .study-back{width:100%;}
+.study-front .study-term{scrollbar-color:color-mix(in srgb, var(--acc-ink) 35%, transparent) transparent;}
+.study-front .study-term::-webkit-scrollbar-thumb{background:color-mix(in srgb, var(--acc-ink) 35%, transparent);}
+/* 表紙の色が淡い資格（CLF）でも、塗りのボタンの輪郭が紙から見分けられるように内側に線（大きさは変えない） */
+.btn-primary,.study-act.primary,.tag-btn.selected,.drill-key.go,.study-card{box-shadow:inset 0 0 0 1.5px var(--orange);}
+.study-act.primary{box-shadow:inset 0 0 0 1.5px var(--orange),var(--shadow);}
+.fc-swipe.swipe-ok .study-card{box-shadow:0 0 0 3px var(--ok);}
+.fc-swipe.swipe-ng .study-card{box-shadow:0 0 0 3px var(--ng);}
+@media(max-width:680px){ .study-home .study-act.primary{box-shadow:inset 0 0 0 1.5px var(--orange),0 8px 24px -8px rgba(0,0,0,.45);} }
+.cat-src i{opacity:1;}   /* 半透明だと明暗差が 4.5:1 を切る */

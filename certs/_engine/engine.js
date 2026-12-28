@@ -1626,7 +1626,41 @@ function overallStats(){
   Object.values(state.quizStats.answered).forEach(a=>{ r+=a.r; w+=a.w; });
   return {answered:r+w, pct:(r+w)?Math.round(r/(r+w)*100):0, wrongCount:state.quizStats.wrong.length};
 }
-function accColor(p){ return p>=80?'var(--ok)':p>=60?'var(--orange)':'var(--ng)'; }
+// 60〜79% は --warn（--orange は資格の表紙の色になったので、正誤の意味には使わない・2026-12-28）
+function accColor(p){ return p>=80?'var(--ok)':p>=60?'var(--warn)':'var(--ng)'; }
+
+/* ── タブの入口の「進み具合」（2026-12-28） ──
+   解いた問題（1回でも答えたもの）／全問 をマークシートの楕円10個で示し、
+   正答率80%未満のカテゴリを低い順に2つまで「弱い分野」として名指しする（押すとそのカテゴリを選ぶ）。
+   読むだけで、学習記録には何も書かない。 */
+function ovalsHtml(done, total){
+  const f = total ? Math.round(Math.min(done, total) / total * 10) : 0;
+  return `<span class="ovals" aria-hidden="true">${'<i class="f"></i>'.repeat(f)}${'<i></i>'.repeat(10 - f)}</span>`;
+}
+function homeProgressHtml(o){
+  const ans = (o.stats && o.stats.answered) || {};
+  const bank = o.bank || [];
+  const seen = bank.filter(q => ans[q.id]).length;
+  let r = 0, w = 0;
+  bank.forEach(q => { const a = ans[q.id]; if(a){ r += a.r || 0; w += a.w || 0; } });
+  const pct = (r + w) ? Math.round(r / (r + w) * 100) : null;
+  const wrong = ((o.stats && o.stats.wrong) || []).length;
+  const weak = QCAT.filter(c => bank.some(q => q.c === c.id))
+    .map(c => ({c, a:o.accFn(c.id)}))
+    .filter(x => x.a && x.a.total >= 3 && x.a.pct < 80)
+    .sort((x, y) => x.a.pct - y.a.pct).slice(0, 2);
+  const weakHtml = !seen ? `<span class="hp-none">まだ解いていません</span>`
+    : weak.length ? weak.map(x => `<button class="hp-weak-btn${o.selCat === x.c.id ? ' on' : ''}" onclick="${o.selectFn}('${x.c.id}')">${escHtml(x.c.name)} <b>${x.a.pct}%</b></button>`).join('')
+    : `<span class="hp-none">正答率80%未満のカテゴリはありません</span>`;
+  return `<div class="home-prog">
+    <div class="hp-row">
+      <div class="hp-num"><b>${seen}</b><span>／${bank.length}問 解いた</span></div>
+      ${ovalsHtml(seen, bank.length)}
+    </div>
+    <div class="hp-stats"><span>正答率 <b style="color:${pct === null ? 'var(--dim)' : accColor(pct)}">${pct === null ? '—' : pct + '%'}</b></span><span>要復習 <b style="color:${wrong ? 'var(--ng)' : 'var(--dim)'}">${wrong}</b>問</span></div>
+    <div class="hp-weak"><span class="hp-weak-lbl">弱い分野</span>${weakHtml}</div>
+  </div>`;
+}
 
 // ─── 弱点診断（段階3-6：ローカル集計のみ・AI不要） ──────────
 function fcCatAccuracy(catId){
@@ -1793,7 +1827,7 @@ function renderWeak(){
         <div class="os-chip"><span class="os-num" style="color:${accColor(os.pct)}">${os.pct}%</span><span class="os-lbl">${escHtml(fmtLabel('quiz'))} 全体正答率</span></div>
       </div>
 
-      <div class="review-bar" style="background:linear-gradient(135deg,rgba(56,189,248,.08),rgba(255,153,0,.06));border-color:rgba(56,189,248,.35);">
+      <div class="review-bar info">
         <div class="review-label">${ico('clock')} ${escHtml(timeHint)}</div>
       </div>
 
@@ -1862,12 +1896,6 @@ function renderScenarioHome(){
   const selName = selCat ? (QCAT.find(c=>c.id===selCat)||{}).name : '';
   const selCount = selCat ? SCENARIO_Q.filter(q=>q.c===selCat).length : totalQ;
 
-  const statsHtml = os.answered > 0 ? `
-    <div class="overall-stats">
-      <div class="os-chip"><span class="os-num">${os.answered}</span><span class="os-lbl">累計解答数</span></div>
-      <div class="os-chip"><span class="os-num" style="color:${accColor(os.pct)}">${os.pct}%</span><span class="os-lbl">全体正答率</span></div>
-      <div class="os-chip"><span class="os-num" style="color:${os.wrongCount?'var(--ng)':'var(--ok)'}">${os.wrongCount}</span><span class="os-lbl">要復習の問題</span></div>
-    </div>` : '';
 
   const reviewHtml = os.wrongCount > 0 ? `
     <div class="review-bar">
@@ -1879,7 +1907,7 @@ function renderScenarioHome(){
     <div class="quiz-home">
       <div class="quiz-home-title">${ico('puzzle')} シナリオ問題チャレンジ</div>
       <div class="quiz-home-sub">「〇〇したい場合、どのサービスを使うか」形式の実践的な問題です。カテゴリを選んで学習するか、全問ランダムで挑戦できます。全 ${totalQ} 問収録。</div>
-      ${statsHtml}
+      ${homeProgressHtml({bank:SCENARIO_Q, stats:state.scenarioStats, accFn:scenarioCatAccuracy, selectFn:'selectScenarioCat', selCat})}
       ${reviewHtml}
       <div class="quiz-start-bar">
         <div class="sel-cat-label">${selCat ? `<strong>${selName}</strong>（${selCount}問）を選択中` : `<strong>全カテゴリ</strong>（${totalQ}問）`}</div>
@@ -2121,12 +2149,6 @@ function renderMultiHome(){
   const selName = selCat ? (QCAT.find(c=>c.id===selCat)||{}).name : '';
   const selCount = selCat ? all.filter(q=>q.c===selCat).length : totalQ;
 
-  const statsHtml = os.answered > 0 ? `
-    <div class="overall-stats">
-      <div class="os-chip"><span class="os-num">${os.answered}</span><span class="os-lbl">累計解答数</span></div>
-      <div class="os-chip"><span class="os-num" style="color:${accColor(os.pct)}">${os.pct}%</span><span class="os-lbl">全体正答率</span></div>
-      <div class="os-chip"><span class="os-num" style="color:${os.wrongCount?'var(--ng)':'var(--ok)'}">${os.wrongCount}</span><span class="os-lbl">要復習の問題</span></div>
-    </div>` : '';
 
   const reviewHtml = os.wrongCount > 0 ? `
     <div class="review-bar">
@@ -2138,7 +2160,7 @@ function renderMultiHome(){
     <div class="quiz-home">
       <div class="quiz-home-title">${ico('ballot')} 複数選択問題チャレンジ</div>
       <div class="quiz-home-sub">本番試験にある「〇つ選択してください」形式の問題です。チェックボックスで複数選択して回答します。全 ${totalQ} 問収録。</div>
-      ${statsHtml}
+      ${homeProgressHtml({bank:all, stats:state.multiStats, accFn:multiCatAccuracy, selectFn:'selectMultiCat', selCat})}
       ${reviewHtml}
       <div class="quiz-start-bar">
         <div class="sel-cat-label">${selCat ? `<strong>${selName}</strong>（${selCount}問）を選択中` : `<strong>全カテゴリ</strong>（${totalQ}問）`}</div>
@@ -2497,12 +2519,6 @@ function renderQuizHome(){
   const selName = selCat ? (QCAT.find(c=>c.id===selCat)||{}).name : '';
   const selCount = selCat ? QQ.filter(q=>q.c===selCat).length : totalQ;
 
-  const statsHtml = os.answered > 0 ? `
-    <div class="overall-stats">
-      <div class="os-chip"><span class="os-num">${os.answered}</span><span class="os-lbl">累計解答数</span></div>
-      <div class="os-chip"><span class="os-num" style="color:${accColor(os.pct)}">${os.pct}%</span><span class="os-lbl">全体正答率</span></div>
-      <div class="os-chip"><span class="os-num" style="color:${os.wrongCount?'var(--ng)':'var(--ok)'}">${os.wrongCount}</span><span class="os-lbl">要復習の問題</span></div>
-    </div>` : '';
 
   const reviewHtml = os.wrongCount > 0 ? `
     <div class="review-bar">
@@ -2514,7 +2530,7 @@ function renderQuizHome(){
     <div class="quiz-home">
       <div class="quiz-home-title">${ico('doc-check')} ${escHtml(CERT.quizTitle || (CERT.name + ' 過去問チャレンジ'))}</div>
       <div class="quiz-home-sub">カテゴリを選んで学習するか、全問ランダムで挑戦できます。全 ${totalQ} 問収録。</div>
-      ${statsHtml}
+      ${homeProgressHtml({bank:QQ, stats:state.quizStats, accFn:catAccuracy, selectFn:'selectQuizCat', selCat})}
       ${reviewHtml}
       <div class="quiz-start-bar">
         <div class="sel-cat-label">${selCat ? `<strong>${selName}</strong>（${selCount}問）を選択中` : `<strong>全カテゴリ</strong>（${totalQ}問）`}</div>
